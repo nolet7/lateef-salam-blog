@@ -107,7 +107,7 @@ export default function ProjectsPage() {
             </p>
 
             <div className="flex flex-wrap gap-2 mb-6">
-              {project.tech.map((tech) => (
+              {project.tech.map((tech: string) => (
                 <span
                   key={tech}
                   className="text-xs px-3 py-1 bg-slate-700 text-slate-300 rounded-full"
