@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import type { Metadata } from 'next'
 
 const certifications = [
@@ -23,12 +23,37 @@ const skills = [
 ]
 
 export default function AboutPage() {
+  const [aboutContent, setAboutContent] = useState<any>(null)
+  const [pageTitle, setPageTitle] = useState('About')
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     subject: '',
     message: '',
   })
+
+  useEffect(() => {
+    fetchSettings()
+  }, [])
+
+  async function fetchSettings() {
+    try {
+      const response = await fetch('/api/settings')
+      if (response.ok) {
+        const data = await response.json()
+        setPageTitle(data.about_title || 'About')
+        if (data.about_content) {
+          try {
+            setAboutContent(JSON.parse(data.about_content))
+          } catch {
+            setAboutContent(null)
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching settings:', error)
+    }
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -45,7 +70,7 @@ export default function AboutPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="mb-12">
         <h1 className="text-4xl md:text-5xl font-bold text-slate-100 mb-4">
-          About
+          {pageTitle}
         </h1>
         <p className="text-lg text-slate-400">
           Platform Engineer, SRE, and Infrastructure Architect
@@ -53,27 +78,38 @@ export default function AboutPage() {
       </div>
 
       <div className="space-y-16">
-        <section>
-          <h2 className="text-3xl font-bold text-slate-100 mb-6">Professional Background</h2>
-          <div className="prose prose-invert prose-lg max-w-none">
-            <p className="text-slate-300 leading-relaxed mb-4">
-              I'm a Senior Site Reliability Engineer and Platform Engineer with extensive experience
-              designing and operating enterprise-grade cloud infrastructure at scale. My work focuses on
-              building resilient, automated, and observable systems that enable development teams to ship
-              faster and more reliably.
-            </p>
-            <p className="text-slate-300 leading-relaxed mb-4">
-              Over the past several years, I've architected and deployed production Kubernetes clusters
-              serving millions of users, implemented comprehensive observability stacks, and built
-              platform engineering solutions that reduce operational toil while improving developer experience.
-            </p>
-            <p className="text-slate-300 leading-relaxed">
-              I'm passionate about infrastructure automation, chaos engineering, and sharing knowledge
-              through technical writing and open-source contributions. My approach combines deep technical
-              expertise with a pragmatic focus on business outcomes and team enablement.
-            </p>
-          </div>
-        </section>
+        {aboutContent?.sections ? (
+          aboutContent.sections.map((section: any, index: number) => (
+            <section key={index}>
+              <h2 className="text-3xl font-bold text-slate-100 mb-6">{section.title}</h2>
+              <div className="prose prose-invert prose-lg max-w-none">
+                <p className="text-slate-300 leading-relaxed">{section.content}</p>
+              </div>
+            </section>
+          ))
+        ) : (
+          <section>
+            <h2 className="text-3xl font-bold text-slate-100 mb-6">Professional Background</h2>
+            <div className="prose prose-invert prose-lg max-w-none">
+              <p className="text-slate-300 leading-relaxed mb-4">
+                I'm a Senior Site Reliability Engineer and Platform Engineer with extensive experience
+                designing and operating enterprise-grade cloud infrastructure at scale. My work focuses on
+                building resilient, automated, and observable systems that enable development teams to ship
+                faster and more reliably.
+              </p>
+              <p className="text-slate-300 leading-relaxed mb-4">
+                Over the past several years, I've architected and deployed production Kubernetes clusters
+                serving millions of users, implemented comprehensive observability stacks, and built
+                platform engineering solutions that reduce operational toil while improving developer experience.
+              </p>
+              <p className="text-slate-300 leading-relaxed">
+                I'm passionate about infrastructure automation, chaos engineering, and sharing knowledge
+                through technical writing and open-source contributions. My approach combines deep technical
+                expertise with a pragmatic focus on business outcomes and team enablement.
+              </p>
+            </div>
+          </section>
+        )}
 
         <section>
           <h2 className="text-3xl font-bold text-slate-100 mb-6">Certifications</h2>

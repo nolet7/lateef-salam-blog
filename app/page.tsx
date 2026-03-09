@@ -1,25 +1,38 @@
 import Link from 'next/link'
+import { createClient } from '@/lib/supabase'
 
-export default function Home() {
+async function getSettings() {
+  const supabase = createClient()
+  const { data } = await supabase.from('site_settings').select('*')
+
+  const settings: Record<string, string> = {}
+  data?.forEach((setting) => {
+    settings[setting.key] = setting.value
+  })
+
+  return settings
+}
+
+export default async function Home() {
+  const settings = await getSettings()
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <section className="py-20 md:py-32">
         <div className="max-w-4xl">
           <h1 className="text-5xl md:text-7xl font-bold mb-6 text-slate-100">
-            Lateef Salam
+            {settings.homepage_title || 'Lateef Salam'}
           </h1>
 
           <p className="text-2xl md:text-3xl font-semibold text-primary-400 mb-8">
-            Senior SRE & Platform Engineer
+            {settings.homepage_subtitle || 'Senior SRE & Platform Engineer'}
           </p>
 
           <p className="text-xl md:text-2xl text-slate-400 mb-6 font-mono">
-            Building resilient infrastructure at scale | AZ-104 | AZ-305 | CKA | Terraform | Prometheus
+            {settings.homepage_description || 'Building resilient infrastructure at scale | AZ-104 | AZ-305 | CKA | Terraform | Prometheus'}
           </p>
 
           <p className="text-lg md:text-xl text-slate-300 mb-12 max-w-3xl leading-relaxed">
-            I design and operate enterprise-grade cloud infrastructure across Azure and Kubernetes.
-            I write about Platform Engineering, SRE, GitOps, observability, and multi-cloud architecture.
+            {settings.homepage_bio || 'I design and operate enterprise-grade cloud infrastructure across Azure and Kubernetes. I write about Platform Engineering, SRE, GitOps, observability, and multi-cloud architecture.'}
           </p>
 
           <div className="flex flex-wrap gap-4">
