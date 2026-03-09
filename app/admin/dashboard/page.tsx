@@ -111,6 +111,12 @@ export default function AdminDashboard() {
                 About
               </Link>
               <Link
+                href="/admin/dashboard/contact"
+                className="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+              >
+                Contact
+              </Link>
+              <Link
                 href="/admin/dashboard/theme"
                 className="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
               >
