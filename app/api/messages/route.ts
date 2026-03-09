@@ -28,12 +28,12 @@ export async function POST(request: NextRequest) {
         status: 'new'
       })
       .select()
-      .single()
+      .maybeSingle()
 
     if (error) {
       console.error('Error saving message:', error)
       return NextResponse.json(
-        { error: 'Failed to send message' },
+        { error: 'Failed to send message', details: error.message },
         { status: 500 }
       )
     }
