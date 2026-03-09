@@ -62,15 +62,27 @@ export default function SettingsPage() {
     setMessage('');
 
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+
+      if (!session) {
+        setMessage('Please log in again.');
+        router.push('/admin/login');
+        return;
+      }
+
       for (const [key, value] of Object.entries(settings)) {
         const response = await fetch('/api/settings', {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`
+          },
           body: JSON.stringify({ key, value }),
         });
 
         if (!response.ok) {
-          throw new Error(`Failed to update ${key}`);
+          const errorData = await response.json();
+          throw new Error(errorData.error || `Failed to update ${key}`);
         }
       }
       setMessage('Settings saved successfully!');

@@ -21,40 +21,66 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
-  const supabase = createClient();
-  const body = await request.json();
-  const { key, value } = body;
+  try {
+    const authHeader = request.headers.get('authorization');
 
-  if (!key || value === undefined) {
+    if (!authHeader) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
+    const supabase = createClient();
+    const body = await request.json();
+    const { key, value } = body;
+
+    if (!key || value === undefined) {
+      return NextResponse.json(
+        { error: 'Key and value are required' },
+        { status: 400 }
+      );
+    }
+
+    const { data: { user }, error: authError } = await supabase.auth.getUser(
+      authHeader.replace('Bearer ', '')
+    );
+
+    if (authError || !user) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
+    const { data, error } = await supabase
+      .from('site_settings')
+      .update({
+        value,
+        updated_at: new Date().toISOString(),
+        updated_by: user.id
+      })
+      .eq('key', key)
+      .select()
+      .maybeSingle();
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    if (!data) {
+      return NextResponse.json(
+        { error: 'Setting not found' },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json(data);
+  } catch (error) {
+    console.error('Settings update error:', error);
     return NextResponse.json(
-      { error: 'Key and value are required' },
-      { status: 400 }
+      { error: 'Internal server error' },
+      { status: 500 }
     );
   }
-
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json(
-      { error: 'Unauthorized' },
-      { status: 401 }
-    );
-  }
-
-  const { data, error } = await supabase
-    .from('site_settings')
-    .update({
-      value,
-      updated_at: new Date().toISOString(),
-      updated_by: user.id
-    })
-    .eq('key', key)
-    .select()
-    .single();
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
-
-  return NextResponse.json(data);
 }
