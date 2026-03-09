@@ -9,8 +9,11 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 
 const supabase = createClient(supabaseUrl, supabaseAnonKey)
 
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 type Props = {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
 async function getPostBySlug(slug: string) {
@@ -40,19 +43,10 @@ async function getPostBySlug(slug: string) {
   }
 }
 
-export async function generateStaticParams() {
-  const { data } = await supabase
-    .from('blog_posts')
-    .select('slug')
-    .eq('published', true)
-
-  return (data || []).map((post) => ({
-    slug: post.slug,
-  }))
-}
 
 export async function generateMetadata({ params }: Props) {
-  const post = await getPostBySlug(params.slug)
+  const { slug } = await params
+  const post = await getPostBySlug(slug)
 
   if (!post) {
     return {}
@@ -79,7 +73,8 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function BlogPost({ params }: Props) {
-  const post = await getPostBySlug(params.slug)
+  const { slug } = await params
+  const post = await getPostBySlug(slug)
 
   if (!post) {
     notFound()
@@ -132,7 +127,7 @@ export default async function BlogPost({ params }: Props) {
             <h3 className="text-lg font-semibold text-slate-200 mb-2">Share this post</h3>
             <div className="flex gap-3">
               <a
-                href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href : '')}`}
+                href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`https://example.com/blog/${slug}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-slate-400 hover:text-primary-400 transition-colors"
@@ -143,7 +138,7 @@ export default async function BlogPost({ params }: Props) {
                 </svg>
               </a>
               <a
-                href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href : '')}&text=${encodeURIComponent(post.title)}`}
+                href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(`https://example.com/blog/${slug}`)}&text=${encodeURIComponent(post.title)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-slate-400 hover:text-primary-400 transition-colors"
@@ -155,16 +150,6 @@ export default async function BlogPost({ params }: Props) {
               </a>
             </div>
           </div>
-
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="text-slate-400 hover:text-primary-400 transition-colors flex items-center gap-2"
-          >
-            <span>Back to top</span>
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
-            </svg>
-          </button>
         </div>
       </footer>
     </article>
