@@ -1,18 +1,46 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useTheme } from './ThemeProvider'
+import { createClient } from '@/lib/supabase'
+import { useEffect, useState } from 'react'
 
 export default function Navigation() {
   const pathname = usePathname()
+  const router = useRouter()
   const { theme, toggleTheme } = useTheme()
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const supabase = createClient()
+
+  useEffect(() => {
+    checkAuth()
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setIsAuthenticated(!!session)
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
+
+  async function checkAuth() {
+    const { data: { session } } = await supabase.auth.getSession()
+    setIsAuthenticated(!!session)
+  }
+
+  const handleAdminClick = (e: React.MouseEvent) => {
+    e.preventDefault()
+    if (isAuthenticated) {
+      router.push('/admin/dashboard')
+    } else {
+      router.push('/admin/login')
+    }
+  }
 
   const navLinks = [
     { href: '/blog', label: 'Blog' },
     { href: '/projects', label: 'Projects' },
     { href: '/about', label: 'About' },
-    { href: '/admin/login', label: 'Admin' },
   ]
 
   return (
@@ -37,6 +65,16 @@ export default function Navigation() {
                 {link.label}
               </Link>
             ))}
+            <button
+              onClick={handleAdminClick}
+              className={`text-sm font-medium transition-colors hover:text-primary-400 ${
+                pathname?.startsWith('/admin')
+                  ? 'text-primary-400'
+                  : 'text-slate-300'
+              }`}
+            >
+              Admin
+            </button>
 
             <div className="flex items-center gap-3 ml-4 pl-4 border-l border-slate-700">
               <a
