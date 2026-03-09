@@ -4,93 +4,45 @@ import { useState, useEffect } from 'react'
 
 const designPresets = [
   {
-    name: 'Cyan Tech',
-    id: 'cyan-tech',
-    description: 'Modern cyan and blue - Current default',
-    preview: 'from-cyan-500 to-blue-500',
+    name: 'Editorial Black',
+    id: 'editorial-black',
+    description: 'Clean editorial design with sharp typography - Wired inspired',
+    preview: 'from-black via-zinc-900 to-black',
     theme: {
-      theme_name: 'cyan-tech',
-      primary_color: '#06b6d4',
-      secondary_color: '#3b82f6',
-      background_style: 'gradient',
-      card_style: 'glassmorphism',
+      theme_name: 'editorial-black',
+      primary_color: '#000000',
+      secondary_color: '#18181b',
+      background_style: 'solid',
+      card_style: 'minimal',
       font_family: 'inter',
-      animation_level: 'subtle',
+      animation_level: 'none',
       custom_css: ''
     }
   },
   {
-    name: 'Emerald Professional',
-    id: 'emerald-pro',
-    description: 'Clean professional green design',
-    preview: 'from-emerald-500 to-green-600',
+    name: 'Minimal Slate',
+    id: 'minimal-slate',
+    description: 'Professional gray tones with high contrast',
+    preview: 'from-slate-900 to-slate-800',
     theme: {
-      theme_name: 'emerald-pro',
-      primary_color: '#10b981',
-      secondary_color: '#059669',
-      background_style: 'mesh',
-      card_style: 'modern',
-      font_family: 'inter',
-      animation_level: 'subtle',
-      custom_css: ''
-    }
-  },
-  {
-    name: 'Purple Dream',
-    id: 'purple-dream',
-    description: 'Bold and creative purple',
-    preview: 'from-purple-500 to-violet-600',
-    theme: {
-      theme_name: 'purple-dream',
-      primary_color: '#a855f7',
-      secondary_color: '#8b5cf6',
-      background_style: 'mesh',
-      card_style: 'glassmorphism',
-      font_family: 'space-grotesk',
-      animation_level: 'full',
-      custom_css: ''
-    }
-  },
-  {
-    name: 'Orange Energy',
-    id: 'orange-energy',
-    description: 'Vibrant and energetic orange',
-    preview: 'from-orange-500 to-orange-600',
-    theme: {
-      theme_name: 'orange-energy',
-      primary_color: '#f97316',
-      secondary_color: '#ea580c',
-      background_style: 'gradient',
-      card_style: 'modern',
-      font_family: 'inter',
-      animation_level: 'full',
-      custom_css: ''
-    }
-  },
-  {
-    name: 'Rose Elegant',
-    id: 'rose-gold',
-    description: 'Elegant rose and pink tones',
-    preview: 'from-rose-500 to-pink-500',
-    theme: {
-      theme_name: 'rose-gold',
-      primary_color: '#f43f5e',
-      secondary_color: '#ec4899',
-      background_style: 'mesh',
-      card_style: 'glassmorphism',
+      theme_name: 'minimal-slate',
+      primary_color: '#1e293b',
+      secondary_color: '#334155',
+      background_style: 'solid',
+      card_style: 'minimal',
       font_family: 'ibm-plex',
-      animation_level: 'subtle',
+      animation_level: 'none',
       custom_css: ''
     }
   },
   {
-    name: 'Midnight Blue',
-    id: 'midnight-blue',
-    description: 'Deep corporate blue',
-    preview: 'from-blue-600 to-blue-800',
+    name: 'Corporate Blue',
+    id: 'corporate-blue',
+    description: 'Professional business blue',
+    preview: 'from-blue-900 to-slate-900',
     theme: {
-      theme_name: 'midnight-blue',
-      primary_color: '#3b82f6',
+      theme_name: 'corporate-blue',
+      primary_color: '#1e3a8a',
       secondary_color: '#1e40af',
       background_style: 'solid',
       card_style: 'modern',
@@ -100,14 +52,62 @@ const designPresets = [
     }
   },
   {
-    name: 'Minimalist Gray',
-    id: 'neutral-dark',
-    description: 'Clean minimalist design',
-    preview: 'from-slate-500 to-slate-600',
+    name: 'Charcoal Pro',
+    id: 'charcoal-pro',
+    description: 'Dark charcoal with subtle depth',
+    preview: 'from-neutral-900 to-zinc-900',
     theme: {
-      theme_name: 'neutral-dark',
-      primary_color: '#64748b',
-      secondary_color: '#475569',
+      theme_name: 'charcoal-pro',
+      primary_color: '#262626',
+      secondary_color: '#404040',
+      background_style: 'solid',
+      card_style: 'minimal',
+      font_family: 'inter',
+      animation_level: 'none',
+      custom_css: ''
+    }
+  },
+  {
+    name: 'Emerald Professional',
+    id: 'emerald-pro',
+    description: 'Sophisticated green for tech',
+    preview: 'from-emerald-900 to-teal-900',
+    theme: {
+      theme_name: 'emerald-pro',
+      primary_color: '#064e3b',
+      secondary_color: '#065f46',
+      background_style: 'solid',
+      card_style: 'modern',
+      font_family: 'inter',
+      animation_level: 'subtle',
+      custom_css: ''
+    }
+  },
+  {
+    name: 'Navy Executive',
+    id: 'navy-exec',
+    description: 'Deep navy for professional presence',
+    preview: 'from-indigo-950 to-slate-900',
+    theme: {
+      theme_name: 'navy-exec',
+      primary_color: '#1e1b4b',
+      secondary_color: '#312e81',
+      background_style: 'solid',
+      card_style: 'modern',
+      font_family: 'ibm-plex',
+      animation_level: 'none',
+      custom_css: ''
+    }
+  },
+  {
+    name: 'Monochrome',
+    id: 'monochrome',
+    description: 'Pure black and white contrast',
+    preview: 'from-white via-gray-100 to-gray-200',
+    theme: {
+      theme_name: 'monochrome',
+      primary_color: '#ffffff',
+      secondary_color: '#f3f4f6',
       background_style: 'solid',
       card_style: 'minimal',
       font_family: 'inter',
@@ -118,7 +118,7 @@ const designPresets = [
 ]
 
 export default function ThemePage() {
-  const [currentTheme, setCurrentTheme] = useState<string>('cyan-tech')
+  const [currentTheme, setCurrentTheme] = useState<string>('editorial-black')
   const [saving, setSaving] = useState<string | null>(null)
   const [message, setMessage] = useState<string>('')
 
@@ -131,7 +131,7 @@ export default function ThemePage() {
       const response = await fetch('/api/theme')
       if (response.ok) {
         const data = await response.json()
-        setCurrentTheme(data.theme_name || 'cyan-tech')
+        setCurrentTheme(data.theme_name || 'editorial-black')
       }
     } catch (error) {
       console.error('Error fetching theme:', error)
@@ -151,7 +151,7 @@ export default function ThemePage() {
 
       if (response.ok) {
         setCurrentTheme(preset.id)
-        setMessage('Theme applied! Refresh your site to see changes.')
+        setMessage('Theme applied successfully')
         setTimeout(() => setMessage(''), 3000)
       } else {
         throw new Error('Failed to save theme')
@@ -167,8 +167,8 @@ export default function ThemePage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-100 mb-2">Design Themes</h1>
-        <p className="text-slate-400">Choose a complete design for your site - one click to apply</p>
+        <h1 className="text-3xl font-bold text-white mb-2">Professional Design Themes</h1>
+        <p className="text-slate-400">Select a professional design - clean, editorial, and business-focused</p>
         {message && (
           <div className={`mt-4 p-4 rounded-lg ${message.includes('Failed') ? 'bg-red-500/10 text-red-400' : 'bg-green-500/10 text-green-400'}`}>
             {message}
@@ -182,41 +182,39 @@ export default function ThemePage() {
             key={preset.id}
             onClick={() => applyTheme(preset)}
             disabled={saving === preset.id}
-            className={`relative text-left p-6 rounded-2xl border-2 transition-all ${
+            className={`relative text-left p-6 rounded-xl border transition-all ${
               currentTheme === preset.id
-                ? 'border-cyan-500 bg-cyan-500/10 shadow-lg shadow-cyan-500/20'
-                : 'border-slate-700 hover:border-slate-600 bg-slate-800/50 hover:bg-slate-800/70'
+                ? 'border-white bg-white/5 shadow-xl'
+                : 'border-slate-800 hover:border-slate-700 bg-slate-900/30 hover:bg-slate-900/50'
             } ${saving === preset.id ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           >
             {currentTheme === preset.id && (
-              <div className="absolute top-4 right-4 px-3 py-1 bg-cyan-500 text-white text-xs font-semibold rounded-full">
-                Active
+              <div className="absolute top-4 right-4 px-3 py-1 bg-white text-black text-xs font-bold rounded">
+                ACTIVE
               </div>
             )}
 
-            <div className={`h-20 rounded-xl bg-gradient-to-r ${preset.preview} mb-4 shadow-lg`} />
+            <div className={`h-24 rounded-lg bg-gradient-to-r ${preset.preview} mb-4 border border-slate-800`} />
 
-            <h3 className="text-xl font-bold text-slate-100 mb-2">{preset.name}</h3>
+            <h3 className="text-xl font-bold text-white mb-2">{preset.name}</h3>
             <p className="text-sm text-slate-400 mb-4">{preset.description}</p>
 
             <div className="flex items-center gap-2 text-xs text-slate-500">
-              <div className="flex gap-1">
+              <div className="flex gap-1.5">
                 <div
-                  className="w-6 h-6 rounded border border-slate-600"
+                  className="w-7 h-7 rounded border border-slate-700"
                   style={{ backgroundColor: preset.theme.primary_color }}
                 />
                 <div
-                  className="w-6 h-6 rounded border border-slate-600"
+                  className="w-7 h-7 rounded border border-slate-700"
                   style={{ backgroundColor: preset.theme.secondary_color }}
                 />
               </div>
-              <span className="capitalize">{preset.theme.card_style}</span>
-              <span>•</span>
-              <span className="capitalize">{preset.theme.background_style}</span>
+              <span className="uppercase tracking-wider">{preset.theme.card_style}</span>
             </div>
 
             {saving === preset.id && (
-              <div className="mt-4 text-center text-sm text-cyan-400">
+              <div className="mt-4 text-center text-sm text-white">
                 Applying...
               </div>
             )}
@@ -224,32 +222,32 @@ export default function ThemePage() {
         ))}
       </div>
 
-      <div className="mt-12 bg-slate-800/30 border border-slate-700/50 rounded-2xl p-6">
-        <h2 className="text-xl font-bold text-slate-100 mb-4">What gets applied?</h2>
-        <div className="grid md:grid-cols-2 gap-4 text-sm text-slate-300">
+      <div className="mt-12 bg-slate-900/30 border border-slate-800 rounded-xl p-8">
+        <h2 className="text-2xl font-bold text-white mb-6">Design Philosophy</h2>
+        <div className="grid md:grid-cols-3 gap-6 text-sm text-slate-300">
           <div>
-            <div className="font-semibold text-cyan-400 mb-2">Colors</div>
-            <p>Primary and secondary color scheme</p>
+            <div className="font-bold text-white mb-2 uppercase tracking-wide text-xs">Typography</div>
+            <p>Professional fonts designed for readability and editorial presence</p>
           </div>
           <div>
-            <div className="font-semibold text-cyan-400 mb-2">Background</div>
-            <p>Solid, gradient, or mesh background</p>
+            <div className="font-bold text-white mb-2 uppercase tracking-wide text-xs">Color</div>
+            <p>Sophisticated neutral palettes with high contrast and clarity</p>
           </div>
           <div>
-            <div className="font-semibold text-cyan-400 mb-2">Cards</div>
-            <p>Modern, minimal, or glassmorphism style</p>
+            <div className="font-bold text-white mb-2 uppercase tracking-wide text-xs">Layout</div>
+            <p>Clean minimal design focused on content and hierarchy</p>
           </div>
           <div>
-            <div className="font-semibold text-cyan-400 mb-2">Typography</div>
-            <p>Professional font pairing</p>
+            <div className="font-bold text-white mb-2 uppercase tracking-wide text-xs">Performance</div>
+            <p>No unnecessary animations - fast and efficient</p>
           </div>
           <div>
-            <div className="font-semibold text-cyan-400 mb-2">Animations</div>
-            <p>None, subtle, or full animations</p>
+            <div className="font-bold text-white mb-2 uppercase tracking-wide text-xs">Readability</div>
+            <p>Optimal spacing and contrast for long-form content</p>
           </div>
           <div>
-            <div className="font-semibold text-cyan-400 mb-2">Overall Feel</div>
-            <p>Complete cohesive design system</p>
+            <div className="font-bold text-white mb-2 uppercase tracking-wide text-xs">Professional</div>
+            <p>Business-ready design suitable for technical content</p>
           </div>
         </div>
       </div>
