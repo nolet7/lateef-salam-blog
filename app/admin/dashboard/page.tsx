@@ -93,6 +93,12 @@ export default function AdminDashboard() {
             </div>
             <div className="flex items-center space-x-4">
               <Link
+                href="/admin/dashboard/users"
+                className="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+              >
+                Users
+              </Link>
+              <Link
                 href="/admin/dashboard/settings"
                 className="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
               >
