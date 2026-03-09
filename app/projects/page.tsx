@@ -71,13 +71,13 @@ export default function ProjectsPage() {
     }
   }
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 text-gray-900">
+          <h1 className="text-3xl font-bold mb-3 text-black">
             Projects
           </h1>
-          <p className="text-lg text-gray-600 leading-relaxed max-w-3xl">
+          <p className="text-base text-gray-600 leading-relaxed max-w-3xl">
             Enterprise-grade infrastructure projects and platform engineering initiatives
           </p>
         </div>
@@ -86,59 +86,59 @@ export default function ProjectsPage() {
           {projects.map((project, index) => (
             <div
               key={index}
-              className="group relative bg-white border border-gray-200 rounded-lg hover:shadow-lg transition-shadow duration-200 flex flex-col h-full"
+              className="group bg-white border border-gray-200 hover:border-black transition-colors flex flex-col h-full"
+              style={{ borderRadius: '6px', padding: '28px' }}
             >
-              <div className="absolute left-0 top-0 bottom-0 w-1 bg-cyan-500 rounded-l-lg"></div>
-
-              <div className="p-7 flex flex-col h-full">
-                <div className="flex items-start justify-between mb-4">
-                  <h2 className="text-2xl font-bold text-gray-900 flex-1 leading-tight pr-4">
-                    {project.title}
-                  </h2>
-                  <span
-                    className={`px-3 py-1.5 text-xs font-bold rounded-full whitespace-nowrap flex-shrink-0 ${
-                      project.status === 'Live'
-                        ? 'bg-green-500 text-white'
-                        : 'bg-orange-500 text-white'
-                    }`}
-                  >
-                    {project.status}
-                  </span>
-                </div>
-
-                <p className="text-gray-600 mb-6 leading-relaxed flex-grow" style={{ fontSize: '15px', lineHeight: '1.6' }}>
-                  {project.description}
-                </p>
-
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {project.tech.map((tech: string) => (
-                    <span
-                      key={tech}
-                      className="text-xs font-medium px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-
-                {project.github && project.github !== '#' ? (
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center text-cyan-600 hover:text-cyan-700 font-bold transition-colors text-sm"
-                  >
-                    View on GitHub
-                    <svg className="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </a>
-                ) : (
-                  <span className="inline-flex items-center text-gray-400 font-medium text-sm">
-                    Repository Not Available
-                  </span>
-                )}
+              <div className="flex items-start justify-between mb-4">
+                <h2 className="text-lg font-bold text-black flex-1 leading-tight pr-4">
+                  {project.title}
+                </h2>
+                <span
+                  className={`px-3 py-1 text-xs font-bold whitespace-nowrap flex-shrink-0 ${
+                    project.status === 'Live'
+                      ? 'border border-black text-black bg-white'
+                      : 'bg-black text-white'
+                  }`}
+                  style={{ borderRadius: '12px' }}
+                >
+                  {project.status}
+                </span>
               </div>
+
+              <p className="text-gray-600 mb-6 leading-relaxed flex-grow" style={{ fontSize: '14px', lineHeight: '1.6' }}>
+                {project.description}
+              </p>
+
+              <div className="flex flex-wrap gap-2 mb-6">
+                {project.tech.map((tech: string) => (
+                  <span
+                    key={tech}
+                    className="text-xs font-medium px-3 py-1.5 bg-gray-100 text-gray-800"
+                    style={{ borderRadius: '4px' }}
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+
+              {project.github && project.github !== '#' ? (
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center text-black hover:opacity-70 font-bold transition-opacity"
+                  style={{ fontSize: '13px' }}
+                >
+                  View on GitHub
+                  <svg className="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+                  </svg>
+                </a>
+              ) : (
+                <span className="inline-flex items-center text-gray-400 font-medium" style={{ fontSize: '13px' }}>
+                  Repository Not Available
+                </span>
+              )}
             </div>
           ))}
         </div>

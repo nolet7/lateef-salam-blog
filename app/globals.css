@@ -5,99 +5,26 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --primary-color: 6 182 212;
-    --secondary-color: 59 130 246;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --foreground: 0 0% 0%;
   }
 
   * {
-    @apply border-slate-700;
+    @apply border-gray-200;
   }
 
   body {
-    @apply text-slate-100 antialiased;
+    @apply bg-white text-black antialiased;
     min-height: 100vh;
-  }
-
-  body.bg-solid {
-    @apply bg-slate-950;
-  }
-
-  body.bg-gradient {
-    @apply bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950;
-  }
-
-  body.bg-mesh {
-    background:
-      radial-gradient(at 0% 0%, rgb(var(--primary-color) / 0.1) 0px, transparent 50%),
-      radial-gradient(at 100% 0%, rgb(var(--secondary-color) / 0.1) 0px, transparent 50%),
-      radial-gradient(at 100% 100%, rgb(var(--primary-color) / 0.1) 0px, transparent 50%),
-      radial-gradient(at 0% 100%, rgb(var(--secondary-color) / 0.1) 0px, transparent 50%),
-      #0f172a;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
   }
 
   html {
     scroll-behavior: smooth;
-  }
-
-  .font-inter {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  }
-
-  .font-space-grotesk {
-    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  }
-
-  .font-ibm-plex {
-    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
-  }
-
-  .gradient-text {
-    background: linear-gradient(to right, rgb(var(--primary-color)), rgb(var(--secondary-color)), rgb(var(--primary-color)));
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .card-hover {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-  }
-
-  body:not(.animations-none) .card-hover:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 40px -12px rgb(var(--primary-color) / 0.15);
-  }
-
-  body.animations-full .card-hover {
-    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  body.animations-full .card-hover:hover {
-    transform: translateY(-8px) scale(1.02);
-    box-shadow: 0 30px 60px -15px rgb(var(--primary-color) / 0.25);
-  }
-
-  .card-modern {
-    @apply border border-slate-700/50 rounded-2xl bg-slate-800/30 shadow-lg;
-  }
-
-  .card-minimal {
-    @apply border border-slate-800 rounded-lg bg-slate-900/50;
-  }
-
-  .card-glassmorphism {
-    @apply border border-slate-700/50 rounded-2xl backdrop-blur-sm;
-    background: rgba(15, 23, 42, 0.3);
   }
 }
