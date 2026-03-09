@@ -1,11 +1,10 @@
+'use client'
+
 import type { Metadata } from 'next'
+import { useState, useEffect } from 'react'
+import { supabase } from '@/lib/supabase'
 
-export const metadata: Metadata = {
-  title: 'Projects | Lateef Salam',
-  description: 'Enterprise-grade infrastructure projects and platform engineering initiatives',
-}
-
-const projects = [
+const defaultProjects = [
   {
     title: 'Self-Healing Infrastructure with AI-Driven Remediation',
     description: 'Automated incident response system leveraging machine learning to detect anomalies and trigger remediation workflows across Kubernetes clusters.',
@@ -51,6 +50,26 @@ const projects = [
 ]
 
 export default function ProjectsPage() {
+  const [projects, setProjects] = useState<any[]>(defaultProjects)
+
+  useEffect(() => {
+    fetchProjects()
+  }, [])
+
+  async function fetchProjects() {
+    try {
+      const { data, error } = await supabase
+        .from('projects')
+        .select('*')
+        .order('order_index')
+
+      if (data && data.length > 0) {
+        setProjects(data)
+      }
+    } catch (error) {
+      console.error('Error fetching projects:', error)
+    }
+  }
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="mb-12">
