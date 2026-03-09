@@ -1,0 +1,78 @@
+---
+title: 'Building a Zero-Trust Service Mesh: A Threat Modeling Approach'
+date: 'March 1, 2026'
+excerpt: 'Implementing zero-trust architecture in Kubernetes requires more than just mTLS. Learn how to build a truly secure service mesh through comprehensive threat modeling.'
+tags: ['kubernetes', 'zero-trust', 'sre']
+---
+
+Most organizations deploying service meshes like Istio stop at mutual TLS and call it "zero-trust." But true zero-trust architecture requires a comprehensive threat modeling approach that goes far beyond encryption in transit.
+
+## Beyond mTLS: The Full Zero-Trust Stack
+
+Real zero-trust in a service mesh requires multiple layers of defense:
+
+### 1. Identity-Based Authentication
+
+Every service needs a cryptographic identity:
+
+```yaml
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: production
+spec:
+  mtls:
+    mode: STRICT
+```
+
+But identity alone isn't enough. You need:
+
+- Short-lived certificates with automatic rotation
+- Workload identity tied to service accounts, not pods
+- Integration with SPIFFE/SPIRE for cross-cluster identity
+
+### 2. Fine-Grained Authorization
+
+Network policies are too coarse. Implement application-layer authorization:
+
+- Request-level access controls
+- JWT validation and claims-based routing
+- Rate limiting per client identity
+- Anomaly detection for unusual traffic patterns
+
+### 3. Observability as Security
+
+You can't secure what you can't see:
+
+- Comprehensive access logging for every request
+- Distributed tracing with security context
+- Real-time alerting on authorization failures
+- Traffic pattern analysis for threat detection
+
+## Threat Modeling Your Mesh
+
+Before deploying any service mesh, conduct thorough threat modeling:
+
+**Internal Threats:**
+- Compromised workloads attempting lateral movement
+- Insider attacks from development teams
+- Supply chain attacks through container images
+
+**External Threats:**
+- API exploitation and injection attacks
+- DDoS at the application layer
+- Certificate theft and impersonation
+
+## Implementation Checklist
+
+Build your zero-trust service mesh incrementally:
+
+1. Start with strict mTLS in permissive mode
+2. Layer in authorization policies service-by-service
+3. Implement comprehensive observability
+4. Add rate limiting and DDoS protection
+5. Integrate with security information systems
+6. Conduct regular security audits and penetration testing
+
+Zero-trust isn't a product you deploy—it's a security posture you build through careful architecture, threat modeling, and continuous validation.

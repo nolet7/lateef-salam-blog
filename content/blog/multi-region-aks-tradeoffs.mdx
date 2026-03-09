@@ -1,0 +1,101 @@
+---
+title: 'Multi-Region Active-Active on AKS: Trade-offs Nobody Talks About'
+date: 'February 20, 2026'
+excerpt: 'Multi-region active-active deployments sound great in theory, but the reality involves complex trade-offs around consistency, cost, and operational complexity. Here's what you need to know.'
+tags: ['azure', 'kubernetes', 'sre']
+---
+
+Every architecture discussion about high availability eventually arrives at "let's go multi-region active-active." It sounds simple: deploy your app in multiple regions, load balance between them, and enjoy near-perfect uptime. The reality is far more nuanced.
+
+## The Hidden Costs of Multi-Region
+
+### 1. Data Consistency Challenges
+
+The CAP theorem isn't theoretical—it's a daily operational concern:
+
+- **Strong consistency** across regions is effectively impossible at scale
+- **Eventual consistency** introduces business logic complexity
+- **Conflict resolution** requires application-level awareness
+
+Example: A user updates their profile in US-East while simultaneously making a purchase in EU-West. Which version of their data is correct?
+
+### 2. Latency vs. Consistency Trade-offs
+
+You can't have both:
+
+```
+If you prioritize consistency:
+- Cross-region writes are slow (100-200ms+)
+- User experience suffers
+- Throughput is limited
+
+If you prioritize latency:
+- Local writes are fast (<10ms)
+- Data conflicts are inevitable
+- Application complexity increases
+```
+
+### 3. Cost Multipliers
+
+Multi-region doesn't just double costs—it multiplies them:
+
+- **Cross-region data transfer**: $0.02-0.12 per GB adds up fast
+- **Database replication**: Cosmos DB multi-region can cost 5-10x single region
+- **Operational overhead**: More clusters, more people, more complexity
+- **Development time**: Building conflict-aware applications takes months
+
+## When Active-Active Makes Sense
+
+You actually need multi-region active-active if:
+
+1. **You're serving a global user base** with high latency sensitivity
+2. **Your SLA requires** 99.99%+ uptime (4 nines)
+3. **You have the engineering resources** to handle the complexity
+4. **Your data model** supports eventual consistency well
+5. **The cost** is justified by revenue protection
+
+## Alternative Approaches
+
+Consider these options first:
+
+### Active-Passive with Fast Failover
+
+- Primary region serves all traffic
+- Secondary region on hot standby
+- Automated failover in 2-5 minutes
+- 99.9% uptime, 1/5th the cost
+
+### Read Replicas with Write Primary
+
+- Writes go to primary region
+- Reads served from nearest region
+- Simpler consistency model
+- Good enough for most use cases
+
+### Regional Isolation
+
+- Each region is independent
+- No cross-region dependencies
+- Users pinned to home region
+- Eliminates consistency problems
+
+## Implementation Lessons
+
+If you do go multi-region active-active:
+
+1. **Start with stateless services** - Deploy compute globally, keep data regional
+2. **Use global load balancing** - Azure Front Door or Traffic Manager with health checks
+3. **Implement proper observability** - Distributed tracing across regions is essential
+4. **Design for failure** - Assume regions will fail and plan graceful degradation
+5. **Invest in automation** - Manual operations across regions don't scale
+
+## The Honest Assessment
+
+After running multi-region active-active AKS for two years:
+
+- **Worth it for the right problems** - Global user base justifies the investment
+- **Operational complexity is real** - Budget 2-3x the engineering effort
+- **Cost is significant** - Plan for 3-5x infrastructure costs
+- **Don't over-engineer** - Most applications don't need this level of complexity
+
+Multi-region active-active isn't a best practice—it's a trade-off decision. Make it consciously, not by default.

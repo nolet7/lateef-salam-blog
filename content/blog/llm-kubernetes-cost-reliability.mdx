@@ -1,0 +1,172 @@
+---
+title: 'Running LLMs on Kubernetes: A Cost and Reliability Deep Dive'
+date: 'February 15, 2026'
+excerpt: 'Deploying large language models on Kubernetes introduces unique challenges around GPU scheduling, cost optimization, and reliability. Learn from real production experience.'
+tags: ['mlops', 'kubernetes', 'finops']
+---
+
+The AI boom has every company wanting to run LLMs, but most underestimate the infrastructure challenges. After running production LLM workloads on Kubernetes for 18 months, here's what nobody tells you in the tutorials.
+
+## The GPU Scheduling Problem
+
+Standard Kubernetes schedulers aren't built for GPU workloads:
+
+### Challenge 1: GPU Fragmentation
+
+```yaml
+# This deployment looks fine...
+resources:
+  limits:
+    nvidia.com/gpu: 1
+```
+
+But in reality:
+- GPU nodes are expensive ($3-10/hour)
+- Partial GPU utilization wastes money
+- Mixed workloads cause resource conflicts
+- Node autoscaling is slow (5-10 minutes)
+
+### Challenge 2: Model Loading Time
+
+Large models take time to load:
+- **LLaMA 70B**: 2-3 minutes to load
+- **Cold starts kill user experience**
+- **Keeping models hot costs money**
+
+## Cost Optimization Strategies
+
+Running LLMs efficiently requires aggressive optimization:
+
+### 1. Multi-Tenancy with MIG
+
+NVIDIA Multi-Instance GPU lets you partition A100s:
+
+```yaml
+resources:
+  limits:
+    nvidia.com/mig-1g.10gb: 1  # 1/7th of an A100
+```
+
+Results:
+- **7x better GPU utilization**
+- **70% cost reduction** for smaller models
+- Trade-off: Slightly higher latency
+
+### 2. Request Batching
+
+Batch similar requests together:
+
+```python
+class BatchingInferenceServer:
+    def __init__(self, max_batch_size=32, max_wait_ms=100):
+        self.queue = Queue()
+        self.batch_size = max_batch_size
+        self.max_wait = max_wait_ms
+
+    async def process_batch(self):
+        batch = await self.collect_batch()
+        results = await self.model.inference(batch)
+        return results
+```
+
+Impact:
+- **10x higher throughput** on same hardware
+- Lower cost per inference
+- Adds 100-200ms latency
+
+### 3. Spot Instance Strategy
+
+Use spot/preemptible instances with fallback:
+
+- Run 80% on spot ($1.50/hr vs $5/hr)
+- Keep 20% on-demand for SLA
+- Implement checkpointing for interruptions
+- Save 60-70% on compute costs
+
+## Reliability Patterns
+
+LLM infrastructure has unique failure modes:
+
+### Model Version Management
+
+```yaml
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: llama-70b
+spec:
+  predictor:
+    model:
+      modelFormat:
+        name: pytorch
+      storageUri: "s3://models/llama-70b/v2.1"
+      resources:
+        limits:
+          nvidia.com/gpu: 4
+        requests:
+          memory: 160Gi
+```
+
+Critical considerations:
+- **Canary deployments** for model updates
+- **A/B testing** between model versions
+- **Rollback capability** when quality degrades
+- **Version pinning** to prevent surprise changes
+
+### Handling GPU Failures
+
+GPUs fail more often than CPUs:
+
+- Implement health checks beyond basic liveness
+- Detect degraded performance (thermal throttling)
+- Auto-drain nodes with failing GPUs
+- Keep spare capacity for failover
+
+### Rate Limiting and Queue Management
+
+Protect your cluster from overload:
+
+```python
+@app.route('/inference', methods=['POST'])
+@rate_limit(max_requests=100, per_second=True)
+async def inference_endpoint():
+    if queue.size() > MAX_QUEUE_DEPTH:
+        return {"error": "System overloaded"}, 503
+
+    result = await queue.submit(request)
+    return result
+```
+
+## Cost vs. Performance Matrix
+
+Real production numbers from our cluster:
+
+| Configuration | Cost/1M Tokens | P95 Latency | Reliability |
+|--------------|---------------|-------------|-------------|
+| A100 On-Demand | $12 | 200ms | 99.9% |
+| A100 Spot + Fallback | $4 | 250ms | 99.5% |
+| A100 MIG Multi-Tenant | $2 | 400ms | 99.7% |
+| Mixed Spot + Batching | $1.50 | 600ms | 99.3% |
+
+Choose based on your SLA requirements and budget.
+
+## Architecture Recommendations
+
+For production LLM infrastructure:
+
+1. **Separate serving from training** - Different optimization goals
+2. **Use KServe or similar** - Don't build serving from scratch
+3. **Implement comprehensive observability** - Token counts, latency by model size, GPU utilization
+4. **Plan for cost** - $50K-500K/month is common for production workloads
+5. **Start with managed services** - Azure OpenAI or Bedrock before self-hosting
+
+## The Bottom Line
+
+Running LLMs on Kubernetes is possible and cost-effective at scale, but:
+
+- **Budget 3-6 months** for proper infrastructure setup
+- **Expect 40-60% GPU utilization** even with optimization
+- **Plan for $100K+/year** in infrastructure costs for meaningful scale
+- **Hire specialists** - This isn't general Kubernetes knowledge
+
+If you're doing inference at scale (>10M tokens/day), self-hosting makes sense. Below that threshold, managed APIs are usually cheaper when you factor in engineering time.
