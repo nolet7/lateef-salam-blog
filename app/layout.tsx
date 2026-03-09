@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/components/ThemeProvider'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://lateefsalam.dev'),
   title: 'Lateef Salam | Senior SRE & Platform Engineer',
   description: 'Building resilient infrastructure at scale. Platform Engineering, SRE, GitOps, observability, and multi-cloud architecture.',
   authors: [{ name: 'Lateef Salam' }],
