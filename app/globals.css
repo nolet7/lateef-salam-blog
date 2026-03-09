@@ -158,4 +158,160 @@
   .prose-custom td {
     color: #333333;
   }
+
+  .prose-custom-expanded {
+    @apply text-[#1a1a1a] leading-relaxed;
+  }
+
+  .prose-custom-expanded p {
+    font-size: 18px;
+    line-height: 1.8;
+    margin-bottom: 1.75rem;
+    color: #1a1a1a;
+    letter-spacing: -0.01em;
+  }
+
+  .prose-custom-expanded h2 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #000000;
+    margin-top: 3rem;
+    margin-bottom: 1.25rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .prose-custom-expanded h3 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #000000;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  .prose-custom-expanded h4 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #000000;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .prose-custom-expanded ul,
+  .prose-custom-expanded ol {
+    margin-bottom: 1.75rem;
+    padding-left: 1.75rem;
+  }
+
+  .prose-custom-expanded li {
+    font-size: 18px;
+    line-height: 1.8;
+    color: #1a1a1a;
+    margin-bottom: 0.75rem;
+  }
+
+  .prose-custom-expanded code {
+    background-color: #f7f7f7;
+    color: #000000;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.9em;
+    font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+    border: 1px solid #e8e8e8;
+  }
+
+  .prose-custom-expanded pre {
+    background-color: #fafafa;
+    padding: 1.5rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 2.5rem 0;
+    border: 1px solid #e5e5e5;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  .prose-custom-expanded pre code {
+    background-color: transparent;
+    padding: 0;
+    border-radius: 0;
+    font-size: 15px;
+    border: none;
+  }
+
+  .prose-custom-expanded hr {
+    border: none;
+    border-top: 1px solid #e5e5e5;
+    margin: 3rem 0;
+  }
+
+  .prose-custom-expanded blockquote {
+    border-left: 3px solid #e5e5e5;
+    padding-left: 1.5rem;
+    margin: 2rem 0;
+    color: #555555;
+    font-style: italic;
+    font-size: 19px;
+  }
+
+  .prose-custom-expanded a {
+    color: #000000;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    transition: opacity 0.2s;
+  }
+
+  .prose-custom-expanded a:hover {
+    opacity: 0.6;
+  }
+
+  .prose-custom-expanded img,
+  .prose-custom-expanded svg {
+    max-width: 100%;
+    width: 100%;
+    margin: 3rem 0;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+
+  .prose-custom-expanded strong {
+    font-weight: 600;
+    color: #000000;
+  }
+
+  .prose-custom-expanded table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2.5rem 0;
+    font-size: 16px;
+  }
+
+  .prose-custom-expanded th,
+  .prose-custom-expanded td {
+    border: 1px solid #e5e5e5;
+    padding: 0.875rem 1rem;
+    text-align: left;
+  }
+
+  .prose-custom-expanded th {
+    background-color: #fafafa;
+    font-weight: 600;
+    color: #000000;
+  }
+
+  .prose-custom-expanded td {
+    color: #1a1a1a;
+  }
+
+  .prose-custom-expanded > *:first-child {
+    margin-top: 0;
+  }
+
+  .prose-custom-expanded > *:last-child {
+    margin-bottom: 0;
+  }
 }
