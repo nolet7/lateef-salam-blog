@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 
@@ -12,7 +12,9 @@ export default function NewPost() {
   const [tags, setTags] = useState('');
   const [published, setPublished] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [user, setUser] = useState<any>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -39,6 +41,40 @@ export default function NewPost() {
     setTitle(value);
     if (!slug) {
       setSlug(generateSlug(value));
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+
+    setUploadingImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const filePath = `${user.id}/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('blog-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('blog-images')
+        .getPublicUrl(filePath);
+
+      const imageMarkdown = `![${file.name}](${publicUrl})`;
+      setContent(prev => prev + '\n\n' + imageMarkdown);
+
+      alert('Image uploaded successfully!');
+    } catch (err: any) {
+      alert('Error uploading image: ' + err.message);
+    } finally {
+      setUploadingImage(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 
@@ -137,9 +173,28 @@ export default function NewPost() {
             </div>
 
             <div>
-              <label htmlFor="content" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Content (MDX)
-              </label>
+              <div className="flex items-center justify-between mb-2">
+                <label htmlFor="content" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Content (MDX)
+                </label>
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleImageUpload}
+                    accept="image/*"
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadingImage}
+                    className="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50"
+                  >
+                    {uploadingImage ? 'Uploading...' : '+ Add Image'}
+                  </button>
+                </div>
+              </div>
               <textarea
                 id="content"
                 required
@@ -147,7 +202,11 @@ export default function NewPost() {
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900 text-gray-900 dark:text-white font-mono text-sm"
+                placeholder="Write your content in MDX format. Use the '+ Add Image' button to upload images."
               />
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                Supports markdown and images. Click '+ Add Image' to upload and insert images into your content.
+              </p>
             </div>
 
             <div>
