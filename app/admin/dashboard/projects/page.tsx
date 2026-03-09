@@ -331,11 +331,15 @@ function ProjectEditor({ project, onSave, onDelete, onChange }: {
             GitHub URL
           </label>
           <input
-            type="text"
+            type="url"
             value={project.github}
             onChange={(e) => onChange({ ...project, github: e.target.value })}
+            placeholder="https://github.com/username/repository"
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
           />
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            Leave as '#' or empty if repository is not public
+          </p>
         </div>
 
         <div className="flex space-x-2">
