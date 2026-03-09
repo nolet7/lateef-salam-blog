@@ -6,8 +6,19 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 
 export async function POST(request: NextRequest) {
   try {
+    console.log('Messages API: Received POST request')
+
+    if (!supabaseUrl || !supabaseAnonKey) {
+      console.error('Missing Supabase credentials')
+      return NextResponse.json(
+        { error: 'Server configuration error' },
+        { status: 500 }
+      )
+    }
+
     const supabase = createClient(supabaseUrl, supabaseAnonKey)
     const body = await request.json()
+    console.log('Messages API: Request body:', { ...body, message: '...' })
 
     const { name, email, subject, message } = body
 
@@ -18,6 +29,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    console.log('Messages API: Attempting to insert message')
     const { data, error } = await supabase
       .from('messages')
       .insert({
@@ -31,18 +43,19 @@ export async function POST(request: NextRequest) {
       .maybeSingle()
 
     if (error) {
-      console.error('Error saving message:', error)
+      console.error('Messages API: Database error:', error)
       return NextResponse.json(
         { error: 'Failed to send message', details: error.message },
         { status: 500 }
       )
     }
 
+    console.log('Messages API: Message saved successfully')
     return NextResponse.json({ success: true, data })
   } catch (error) {
-    console.error('Error:', error)
+    console.error('Messages API: Unexpected error:', error)
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: 'Internal server error', details: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }
     )
   }
