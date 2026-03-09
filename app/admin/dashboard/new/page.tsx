@@ -15,6 +15,7 @@ export default function NewPost() {
   const [uploadingImage, setUploadingImage] = useState(false);
   const [user, setUser] = useState<any>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const contentTextareaRef = useRef<HTMLTextAreaElement>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -65,7 +66,24 @@ export default function NewPost() {
         .getPublicUrl(filePath);
 
       const imageMarkdown = `![${file.name}](${publicUrl})`;
-      setContent(prev => prev + '\n\n' + imageMarkdown);
+
+      const textarea = contentTextareaRef.current;
+      if (textarea) {
+        const cursorPosition = textarea.selectionStart;
+        const textBefore = content.substring(0, cursorPosition);
+        const textAfter = content.substring(cursorPosition);
+
+        const newContent = textBefore + '\n' + imageMarkdown + '\n' + textAfter;
+        setContent(newContent);
+
+        setTimeout(() => {
+          const newCursorPosition = cursorPosition + imageMarkdown.length + 2;
+          textarea.focus();
+          textarea.setSelectionRange(newCursorPosition, newCursorPosition);
+        }, 0);
+      } else {
+        setContent(prev => prev + '\n\n' + imageMarkdown);
+      }
 
       alert('Image uploaded successfully!');
     } catch (err: any) {
@@ -75,6 +93,52 @@ export default function NewPost() {
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
+    }
+  };
+
+  const insertVideoEmbed = () => {
+    const videoUrl = prompt('Enter YouTube or Vimeo URL:');
+    if (!videoUrl) return;
+
+    let embedCode = '';
+
+    if (videoUrl.includes('youtube.com') || videoUrl.includes('youtu.be')) {
+      let videoId = '';
+      if (videoUrl.includes('youtu.be/')) {
+        videoId = videoUrl.split('youtu.be/')[1].split('?')[0];
+      } else if (videoUrl.includes('youtube.com/watch?v=')) {
+        videoId = videoUrl.split('v=')[1].split('&')[0];
+      }
+
+      if (videoId) {
+        embedCode = `<iframe width="560" height="315" src="https://www.youtube.com/embed/${videoId}" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen></iframe>`;
+      }
+    } else if (videoUrl.includes('vimeo.com')) {
+      const videoId = videoUrl.split('vimeo.com/')[1].split('?')[0];
+      if (videoId) {
+        embedCode = `<iframe src="https://player.vimeo.com/video/${videoId}" width="640" height="360" frameBorder="0" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen></iframe>`;
+      }
+    } else {
+      alert('Please enter a valid YouTube or Vimeo URL');
+      return;
+    }
+
+    const textarea = contentTextareaRef.current;
+    if (textarea) {
+      const cursorPosition = textarea.selectionStart;
+      const textBefore = content.substring(0, cursorPosition);
+      const textAfter = content.substring(cursorPosition);
+
+      const newContent = textBefore + '\n' + embedCode + '\n' + textAfter;
+      setContent(newContent);
+
+      setTimeout(() => {
+        const newCursorPosition = cursorPosition + embedCode.length + 2;
+        textarea.focus();
+        textarea.setSelectionRange(newCursorPosition, newCursorPosition);
+      }, 0);
+    } else {
+      setContent(prev => prev + '\n\n' + embedCode);
     }
   };
 
@@ -191,21 +255,29 @@ export default function NewPost() {
                     disabled={uploadingImage}
                     className="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50"
                   >
-                    {uploadingImage ? 'Uploading...' : '+ Add Image'}
+                    {uploadingImage ? 'Uploading...' : '+ Image'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={insertVideoEmbed}
+                    className="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600"
+                  >
+                    + Video
                   </button>
                 </div>
               </div>
               <textarea
+                ref={contentTextareaRef}
                 id="content"
                 required
                 rows={15}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900 text-gray-900 dark:text-white font-mono text-sm"
-                placeholder="Write your content in MDX format. Use the '+ Add Image' button to upload images."
+                placeholder="Write your content in MDX format. Click where you want to insert media, then use the buttons above."
               />
               <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                Supports markdown and images. Click '+ Add Image' to upload and insert images into your content.
+                Position your cursor anywhere in the content, then click '+ Image' or '+ Video' to insert media at that position.
               </p>
             </div>
 
