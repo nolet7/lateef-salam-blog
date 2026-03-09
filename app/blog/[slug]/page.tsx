@@ -83,33 +83,33 @@ export default async function BlogPost({ params }: Props) {
   const mdxSource = await serialize(post.content)
 
   return (
-    <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <Link
         href="/blog"
-        className="inline-flex items-center text-primary-400 hover:text-primary-300 mb-8 transition-colors"
+        className="group inline-flex items-center text-cyan-400 hover:text-cyan-300 mb-12 transition-all font-semibold"
       >
-        <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
         </svg>
         Back to Blog
       </Link>
 
-      <header className="mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold text-slate-100 mb-4">
-          {post.title}
+      <header className="mb-16">
+        <h1 className="text-4xl md:text-6xl font-bold mb-8 leading-tight">
+          <span className="gradient-text">{post.title}</span>
         </h1>
 
-        <div className="flex items-center gap-4 text-slate-400 mb-6">
-          <time dateTime={post.date}>{post.date}</time>
-          <span>•</span>
-          <span>{post.readingTime}</span>
+        <div className="flex items-center gap-4 text-slate-500 mb-8">
+          <time dateTime={post.date} className="font-medium">{post.date}</time>
+          <span className="w-1 h-1 bg-slate-600 rounded-full"></span>
+          <span className="font-medium">{post.readingTime}</span>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           {post.tags.map((tag: string) => (
             <span
               key={tag}
-              className="px-3 py-1 bg-slate-800 text-slate-300 text-sm rounded-full"
+              className="px-4 py-2 bg-slate-800/50 text-slate-300 text-sm font-semibold rounded-full border border-slate-700/50"
             >
               {tag}
             </span>
@@ -117,20 +117,23 @@ export default async function BlogPost({ params }: Props) {
         </div>
       </header>
 
-      <div className="border-t border-slate-800 pt-8 mb-12">
-        <MDXContent source={mdxSource} />
+      <div className="relative mb-16">
+        <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/5 to-transparent rounded-3xl pointer-events-none"></div>
+        <div className="relative bg-slate-800/20 border border-slate-700/50 rounded-3xl p-8 md:p-12 backdrop-blur-sm">
+          <MDXContent source={mdxSource} />
+        </div>
       </div>
 
-      <footer className="border-t border-slate-800 pt-8">
-        <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+      <footer className="border-t border-slate-800/50 pt-12">
+        <div className="flex flex-col gap-8">
           <div>
-            <h3 className="text-lg font-semibold text-slate-200 mb-2">Share this post</h3>
-            <div className="flex gap-3">
+            <h3 className="text-xl font-bold text-slate-200 mb-4">Share this post</h3>
+            <div className="flex gap-4">
               <a
                 href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`https://example.com/blog/${slug}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-slate-400 hover:text-primary-400 transition-colors"
+                className="p-3 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 hover:border-slate-600 rounded-xl text-slate-400 hover:text-cyan-400 transition-all"
                 aria-label="Share on LinkedIn"
               >
                 <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
@@ -141,7 +144,7 @@ export default async function BlogPost({ params }: Props) {
                 href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(`https://example.com/blog/${slug}`)}&text=${encodeURIComponent(post.title)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-slate-400 hover:text-primary-400 transition-colors"
+                className="p-3 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 hover:border-slate-600 rounded-xl text-slate-400 hover:text-cyan-400 transition-all"
                 aria-label="Share on X"
               >
                 <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
@@ -150,6 +153,16 @@ export default async function BlogPost({ params }: Props) {
               </a>
             </div>
           </div>
+
+          <Link
+            href="/blog"
+            className="group inline-flex items-center text-cyan-400 hover:text-cyan-300 transition-all font-semibold"
+          >
+            <svg className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+            Back to all posts
+          </Link>
         </div>
       </footer>
     </article>

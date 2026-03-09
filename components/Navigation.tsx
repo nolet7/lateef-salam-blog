@@ -44,44 +44,50 @@ export default function Navigation() {
   ]
 
   return (
-    <nav className="border-b border-slate-800 bg-slate-900/95 backdrop-blur supports-[backdrop-filter]:bg-slate-900/80 sticky top-0 z-50">
+    <nav className="border-b border-slate-800/50 bg-slate-950/80 backdrop-blur-xl supports-[backdrop-filter]:bg-slate-950/60 sticky top-0 z-50 shadow-lg shadow-black/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <Link href="/" className="font-mono text-xl font-semibold text-primary-400 hover:text-primary-300 transition-colors">
+        <div className="flex justify-between items-center h-20">
+          <Link href="/" className="font-bold text-2xl gradient-text hover:opacity-80 transition-opacity">
             Lateef Salam
           </Link>
 
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-8">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`text-sm font-medium transition-colors hover:text-primary-400 ${
+                className={`text-sm font-semibold transition-all hover:text-cyan-400 relative group ${
                   pathname?.startsWith(link.href)
-                    ? 'text-primary-400'
+                    ? 'text-cyan-400'
                     : 'text-slate-300'
                 }`}
               >
                 {link.label}
+                <span className={`absolute -bottom-2 left-0 w-full h-0.5 bg-gradient-to-r from-cyan-400 to-blue-400 transition-transform origin-left ${
+                  pathname?.startsWith(link.href) ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                }`}></span>
               </Link>
             ))}
             <button
               onClick={handleAdminClick}
-              className={`text-sm font-medium transition-colors hover:text-primary-400 ${
+              className={`text-sm font-semibold transition-all hover:text-cyan-400 relative group ${
                 pathname?.startsWith('/admin')
-                  ? 'text-primary-400'
+                  ? 'text-cyan-400'
                   : 'text-slate-300'
               }`}
             >
               Admin
+              <span className={`absolute -bottom-2 left-0 w-full h-0.5 bg-gradient-to-r from-cyan-400 to-blue-400 transition-transform origin-left ${
+                pathname?.startsWith('/admin') ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+              }`}></span>
             </button>
 
-            <div className="flex items-center gap-3 ml-4 pl-4 border-l border-slate-700">
+            <div className="flex items-center gap-3 ml-6 pl-6 border-l border-slate-700/50">
               <a
                 href="https://linkedin.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-slate-400 hover:text-primary-400 transition-colors"
+                className="p-2 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-slate-800/50 transition-all"
                 aria-label="LinkedIn"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -92,7 +98,7 @@ export default function Navigation() {
                 href="https://github.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-slate-400 hover:text-primary-400 transition-colors"
+                className="p-2 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-slate-800/50 transition-all"
                 aria-label="GitHub"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -101,7 +107,7 @@ export default function Navigation() {
               </a>
               <button
                 onClick={toggleTheme}
-                className="text-slate-400 hover:text-primary-400 transition-colors p-1"
+                className="p-2 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-slate-800/50 transition-all"
                 aria-label="Toggle theme"
               >
                 {theme === 'dark' ? (
