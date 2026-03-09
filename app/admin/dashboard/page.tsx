@@ -114,7 +114,7 @@ export default function AdminDashboard() {
                 href="/admin/dashboard/contact"
                 className="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
               >
-                Contact
+                Get in Touch
               </Link>
               <Link
                 href="/admin/dashboard/theme"
