@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react'
 import type { Metadata } from 'next'
+import { supabase } from '@/lib/supabase'
 
-const certifications = [
+const defaultCertifications = [
   { name: 'Microsoft Azure Administrator (AZ-104)', issuer: 'Microsoft' },
   { name: 'Microsoft Azure Solutions Architect (AZ-305)', issuer: 'Microsoft' },
   { name: 'Certified Kubernetes Administrator (CKA)', issuer: 'CNCF' },
@@ -11,7 +12,7 @@ const certifications = [
   { name: 'HashiCorp Certified: Terraform Associate', issuer: 'HashiCorp' },
 ]
 
-const skills = [
+const defaultSkills = [
   { category: 'Cloud Platforms', items: ['Azure', 'AWS', 'GCP'] },
   { category: 'Container Orchestration', items: ['Kubernetes', 'AKS', 'EKS', 'GKE', 'Docker'] },
   { category: 'Infrastructure as Code', items: ['Terraform', 'Pulumi', 'ARM Templates', 'Bicep'] },
@@ -23,7 +24,9 @@ const skills = [
 ]
 
 export default function AboutPage() {
-  const [aboutContent, setAboutContent] = useState<any>(null)
+  const [sections, setSections] = useState<any[]>([])
+  const [certifications, setCertifications] = useState<any[]>(defaultCertifications)
+  const [skills, setSkills] = useState<any[]>(defaultSkills)
   const [pageTitle, setPageTitle] = useState('About')
   const [formData, setFormData] = useState({
     name: '',
@@ -34,6 +37,7 @@ export default function AboutPage() {
 
   useEffect(() => {
     fetchSettings()
+    fetchContent()
   }, [])
 
   async function fetchSettings() {
@@ -42,16 +46,31 @@ export default function AboutPage() {
       if (response.ok) {
         const data = await response.json()
         setPageTitle(data.about_title || 'About')
-        if (data.about_content) {
-          try {
-            setAboutContent(JSON.parse(data.about_content))
-          } catch {
-            setAboutContent(null)
-          }
-        }
       }
     } catch (error) {
       console.error('Error fetching settings:', error)
+    }
+  }
+
+  async function fetchContent() {
+    try {
+      const [sectionsRes, certsRes, skillsRes] = await Promise.all([
+        supabase.from('about_sections').select('*').order('order_index'),
+        supabase.from('certifications').select('*').order('order_index'),
+        supabase.from('skills').select('*').order('order_index'),
+      ])
+
+      if (sectionsRes.data && sectionsRes.data.length > 0) {
+        setSections(sectionsRes.data)
+      }
+      if (certsRes.data && certsRes.data.length > 0) {
+        setCertifications(certsRes.data)
+      }
+      if (skillsRes.data && skillsRes.data.length > 0) {
+        setSkills(skillsRes.data)
+      }
+    } catch (error) {
+      console.error('Error fetching content:', error)
     }
   }
 
@@ -78,8 +97,8 @@ export default function AboutPage() {
       </div>
 
       <div className="space-y-16">
-        {aboutContent?.sections ? (
-          aboutContent.sections.map((section: any, index: number) => (
+        {sections.length > 0 ? (
+          sections.map((section: any, index: number) => (
             <section key={index}>
               <h2 className="text-3xl font-bold text-slate-100 mb-6">{section.title}</h2>
               <div className="prose prose-invert prose-lg max-w-none">
@@ -137,7 +156,7 @@ export default function AboutPage() {
                   {skillGroup.category}
                 </h3>
                 <ul className="space-y-2">
-                  {skillGroup.items.map((skill, i) => (
+                  {skillGroup.items.map((skill: string, i: number) => (
                     <li key={i} className="text-slate-300 flex items-center">
                       <span className="w-1.5 h-1.5 bg-primary-500 rounded-full mr-2"></span>
                       {skill}
