@@ -1,22 +1,58 @@
 import { notFound } from 'next/navigation'
 import { serialize } from 'next-mdx-remote/serialize'
-import { getPostBySlug, getAllPosts } from '@/lib/blog'
+import { createClient } from '@supabase/supabase-js'
 import MDXContent from '@/components/MDXContent'
 import Link from 'next/link'
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+
+const supabase = createClient(supabaseUrl, supabaseAnonKey)
 
 type Props = {
   params: { slug: string }
 }
 
+async function getPostBySlug(slug: string) {
+  const { data, error } = await supabase
+    .from('blog_posts')
+    .select('*')
+    .eq('slug', slug)
+    .eq('published', true)
+    .maybeSingle()
+
+  if (error || !data) {
+    return null
+  }
+
+  return {
+    slug: data.slug,
+    title: data.title,
+    date: new Date(data.created_at).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    }),
+    excerpt: data.excerpt,
+    tags: data.tags,
+    content: data.content,
+    readingTime: `${Math.ceil(data.content.split(' ').length / 200)} min read`
+  }
+}
+
 export async function generateStaticParams() {
-  const posts = getAllPosts()
-  return posts.map((post) => ({
+  const { data } = await supabase
+    .from('blog_posts')
+    .select('slug')
+    .eq('published', true)
+
+  return (data || []).map((post) => ({
     slug: post.slug,
   }))
 }
 
 export async function generateMetadata({ params }: Props) {
-  const post = getPostBySlug(params.slug)
+  const post = await getPostBySlug(params.slug)
 
   if (!post) {
     return {}
@@ -43,7 +79,7 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function BlogPost({ params }: Props) {
-  const post = getPostBySlug(params.slug)
+  const post = await getPostBySlug(params.slug)
 
   if (!post) {
     notFound()
@@ -75,7 +111,7 @@ export default async function BlogPost({ params }: Props) {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {post.tags.map((tag) => (
+          {post.tags.map((tag: string) => (
             <span
               key={tag}
               className="px-3 py-1 bg-slate-800 text-slate-300 text-sm rounded-full"
