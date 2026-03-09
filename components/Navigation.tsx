@@ -12,6 +12,7 @@ export default function Navigation() {
     { href: '/blog', label: 'Blog' },
     { href: '/projects', label: 'Projects' },
     { href: '/about', label: 'About' },
+    { href: '/admin/login', label: 'Admin' },
   ]
 
   return (
