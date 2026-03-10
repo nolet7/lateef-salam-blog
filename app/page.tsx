@@ -24,23 +24,12 @@ export default async function Home() {
           </div>
 
           <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight text-black">
-            {settings.homepage_title || 'Lateef Salam'}
+            {settings.homepage_title || 'Platform Engineering & SRE'}
           </h1>
 
-          <p className="text-2xl md:text-3xl font-bold text-black mb-6 leading-snug">
-            {settings.homepage_subtitle || 'Senior SRE & Platform Engineer'}
-          </p>
-
           <p className="text-base md:text-lg text-gray-600 mb-8 leading-relaxed max-w-2xl">
-            {settings.homepage_bio || 'I design and operate enterprise-grade cloud infrastructure across Azure and Kubernetes. I write about Platform Engineering, SRE, GitOps, observability, and multi-cloud architecture.'}
+            {settings.homepage_bio || 'Insights on enterprise-grade cloud infrastructure, Kubernetes, Platform Engineering, SRE, GitOps, observability, and multi-cloud architecture.'}
           </p>
-
-          <div className="flex items-center gap-2 mb-12 text-xs text-gray-600">
-            <span className="px-3 py-1.5 bg-gray-100 border border-gray-200" style={{ borderRadius: '4px' }}>AZ-104</span>
-            <span className="px-3 py-1.5 bg-gray-100 border border-gray-200" style={{ borderRadius: '4px' }}>AZ-305</span>
-            <span className="px-3 py-1.5 bg-gray-100 border border-gray-200" style={{ borderRadius: '4px' }}>CKA</span>
-            <span className="px-3 py-1.5 bg-gray-100 border border-gray-200" style={{ borderRadius: '4px' }}>Terraform</span>
-          </div>
 
           <div className="flex flex-wrap gap-4">
             <Link

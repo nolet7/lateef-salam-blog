@@ -90,11 +90,17 @@ export default function AboutPage() {
       <div className="mb-16">
         <div className="max-w-3xl">
           <h1 className="text-5xl font-bold mb-6 text-black">
-            {pageTitle}
+            Lateef Salam
           </h1>
           <p className="text-lg text-gray-600 leading-relaxed">
-            Platform Engineer, SRE, and Infrastructure Architect
+            Senior SRE & Platform Engineer
           </p>
+          <div className="flex items-center gap-2 mt-6 text-xs text-gray-600">
+            <span className="px-3 py-1.5 bg-gray-100 border border-gray-200" style={{ borderRadius: '4px' }}>AZ-104</span>
+            <span className="px-3 py-1.5 bg-gray-100 border border-gray-200" style={{ borderRadius: '4px' }}>AZ-305</span>
+            <span className="px-3 py-1.5 bg-gray-100 border border-gray-200" style={{ borderRadius: '4px' }}>CKA</span>
+            <span className="px-3 py-1.5 bg-gray-100 border border-gray-200" style={{ borderRadius: '4px' }}>Terraform</span>
+          </div>
         </div>
       </div>
 
@@ -116,10 +122,10 @@ export default function AboutPage() {
               <h2 className="text-2xl font-bold text-black mb-6">Professional Background</h2>
               <div className="prose max-w-none space-y-6">
                 <p className="text-gray-600 leading-relaxed text-base">
-                  I'm a Senior Site Reliability Engineer and Platform Engineer with extensive experience
-                  designing and operating enterprise-grade cloud infrastructure at scale. My work focuses on
-                  building resilient, automated, and observable systems that enable development teams to ship
-                  faster and more reliably.
+                  Senior Site Reliability Engineer and Platform Engineer with extensive experience
+                  designing and operating enterprise-grade cloud infrastructure at scale across Azure and Kubernetes.
+                  I focus on building resilient, automated, and observable systems that enable development teams to
+                  ship faster and more reliably.
                 </p>
                 <p className="text-gray-600 leading-relaxed text-base">
                   Over the past several years, I've architected and deployed production Kubernetes clusters
