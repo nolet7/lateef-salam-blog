@@ -91,16 +91,45 @@ export default function MessagesPage() {
 
     setSending(true)
     try {
-      const mailtoLink = `mailto:${selectedMessage.email}?subject=Re: ${encodeURIComponent(selectedMessage.subject)}&body=${encodeURIComponent(replyText)}`
-      window.open(mailtoLink, '_blank')
+      const supabase = createClient(supabaseUrl, supabaseAnonKey)
+      const { data: { session } } = await supabase.auth.getSession()
 
-      await updateMessageStatus(selectedMessage.id, 'replied')
+      if (!session) {
+        alert('Session expired. Please log in again.')
+        window.location.href = '/admin/login'
+        return
+      }
+
+      const response = await fetch('/api/messages/send', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          to: selectedMessage.email,
+          subject: `Re: ${selectedMessage.subject}`,
+          message: replyText,
+          messageId: selectedMessage.id,
+        }),
+      })
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to send email')
+      }
+
+      setMessages(prev =>
+        prev.map(msg => msg.id === selectedMessage.id ? { ...msg, status: 'replied' } : msg)
+      )
+      setSelectedMessage({ ...selectedMessage, status: 'replied' })
       setShowReplyForm(false)
       setReplyText('')
-      alert('Email client opened. Message marked as replied.')
+      alert('Email sent successfully!')
     } catch (error) {
       console.error('Error sending reply:', error)
-      alert('Failed to open email client')
+      alert(error instanceof Error ? error.message : 'Failed to send email')
     } finally {
       setSending(false)
     }
