@@ -22,6 +22,9 @@ export default function MessagesPage() {
   const [loading, setLoading] = useState(true)
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
   const [filter, setFilter] = useState<'all' | 'new' | 'read' | 'replied'>('all')
+  const [showReplyForm, setShowReplyForm] = useState(false)
+  const [replyText, setReplyText] = useState('')
+  const [sending, setSending] = useState(false)
 
   useEffect(() => {
     fetchMessages()
@@ -80,6 +83,26 @@ export default function MessagesPage() {
       }
     } catch (error) {
       console.error('Error updating message:', error)
+    }
+  }
+
+  const handleSendReply = async () => {
+    if (!selectedMessage || !replyText.trim()) return
+
+    setSending(true)
+    try {
+      const mailtoLink = `mailto:${selectedMessage.email}?subject=Re: ${encodeURIComponent(selectedMessage.subject)}&body=${encodeURIComponent(replyText)}`
+      window.open(mailtoLink, '_blank')
+
+      await updateMessageStatus(selectedMessage.id, 'replied')
+      setShowReplyForm(false)
+      setReplyText('')
+      alert('Email client opened. Message marked as replied.')
+    } catch (error) {
+      console.error('Error sending reply:', error)
+      alert('Failed to open email client')
+    } finally {
+      setSending(false)
     }
   }
 
@@ -264,40 +287,92 @@ export default function MessagesPage() {
                   </div>
 
                   <div className="flex flex-col gap-3 pt-6 border-t border-gray-200">
-                    <div className="text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wide">Update Status</div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => updateMessageStatus(selectedMessage.id, 'new')}
-                        disabled={selectedMessage.status === 'new'}
-                        className="flex-1 px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 hover:border-black text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                        style={{ borderRadius: '6px' }}
-                      >
-                        New
-                      </button>
-                      <button
-                        onClick={() => updateMessageStatus(selectedMessage.id, 'read')}
-                        disabled={selectedMessage.status === 'read'}
-                        className="flex-1 px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 hover:border-black text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                        style={{ borderRadius: '6px' }}
-                      >
-                        Read
-                      </button>
-                      <button
-                        onClick={() => updateMessageStatus(selectedMessage.id, 'replied')}
-                        disabled={selectedMessage.status === 'replied'}
-                        className="flex-1 px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 hover:border-black text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                        style={{ borderRadius: '6px' }}
-                      >
-                        Replied
-                      </button>
-                    </div>
-                    <a
-                      href={`mailto:${selectedMessage.email}?subject=Re: ${selectedMessage.subject}`}
-                      className="w-full px-4 py-3 bg-black hover:bg-gray-800 text-white text-center font-medium transition-colors"
-                      style={{ borderRadius: '6px' }}
-                    >
-                      Reply via Email
-                    </a>
+                    {!showReplyForm ? (
+                      <>
+                        <div className="text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wide">Actions</div>
+                        <button
+                          onClick={() => setShowReplyForm(true)}
+                          className="w-full px-4 py-3 bg-black hover:bg-gray-800 text-white font-medium transition-colors"
+                          style={{ borderRadius: '6px' }}
+                        >
+                          Reply to Sender
+                        </button>
+                        <a
+                          href={`mailto:${selectedMessage.email}?subject=Re: ${selectedMessage.subject}`}
+                          className="w-full px-4 py-3 bg-white hover:bg-gray-50 text-gray-700 text-center border border-gray-200 hover:border-black font-medium transition-colors"
+                          style={{ borderRadius: '6px' }}
+                        >
+                          Open in Email Client
+                        </a>
+
+                        <div className="text-xs font-semibold text-gray-500 mb-1 mt-3 uppercase tracking-wide">Update Status</div>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => updateMessageStatus(selectedMessage.id, 'new')}
+                            disabled={selectedMessage.status === 'new'}
+                            className="flex-1 px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 hover:border-black text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            style={{ borderRadius: '6px' }}
+                          >
+                            New
+                          </button>
+                          <button
+                            onClick={() => updateMessageStatus(selectedMessage.id, 'read')}
+                            disabled={selectedMessage.status === 'read'}
+                            className="flex-1 px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 hover:border-black text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            style={{ borderRadius: '6px' }}
+                          >
+                            Read
+                          </button>
+                          <button
+                            onClick={() => updateMessageStatus(selectedMessage.id, 'replied')}
+                            disabled={selectedMessage.status === 'replied'}
+                            className="flex-1 px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 hover:border-black text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            style={{ borderRadius: '6px' }}
+                          >
+                            Replied
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wide">Compose Reply</div>
+                        <div className="space-y-3">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                              Reply to: {selectedMessage.email}
+                            </label>
+                            <textarea
+                              value={replyText}
+                              onChange={(e) => setReplyText(e.target.value)}
+                              placeholder="Type your reply here..."
+                              rows={8}
+                              className="w-full px-4 py-3 bg-white border border-gray-200 text-black focus:outline-none focus:ring-2 focus:ring-black focus:border-black resize-none transition-all"
+                              style={{ borderRadius: '6px' }}
+                            />
+                          </div>
+                          <div className="flex gap-2">
+                            <button
+                              onClick={handleSendReply}
+                              disabled={sending || !replyText.trim()}
+                              className="flex-1 px-4 py-3 bg-black hover:bg-gray-800 text-white font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                              style={{ borderRadius: '6px' }}
+                            >
+                              {sending ? 'Sending...' : 'Send Reply'}
+                            </button>
+                            <button
+                              onClick={() => {
+                                setShowReplyForm(false)
+                                setReplyText('')
+                              }}
+                              className="px-4 py-3 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 hover:border-black font-medium transition-colors"
+                              style={{ borderRadius: '6px' }}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
               ) : (
