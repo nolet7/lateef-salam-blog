@@ -14,6 +14,9 @@ export default function NewPost() {
   const [loading, setLoading] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [user, setUser] = useState<any>(null);
+  const [importUrl, setImportUrl] = useState('');
+  const [importing, setImporting] = useState(false);
+  const [showImportDialog, setShowImportDialog] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const contentTextareaRef = useRef<HTMLTextAreaElement>(null);
   const router = useRouter();
@@ -142,6 +145,56 @@ export default function NewPost() {
     }
   };
 
+  const handleImportFromUrl = async () => {
+    if (!importUrl.trim()) {
+      alert('Please enter a URL');
+      return;
+    }
+
+    setImporting(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        alert('Authentication required');
+        return;
+      }
+
+      const apiUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/import-blog-post`;
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ url: importUrl }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to import content');
+      }
+
+      const imported = result.data;
+
+      setTitle(imported.title);
+      setSlug(generateSlug(imported.title));
+      setExcerpt(imported.excerpt || imported.title);
+      setContent(imported.content);
+      if (imported.tags && imported.tags.length > 0) {
+        setTags(imported.tags.join(', '));
+      }
+
+      setShowImportDialog(false);
+      setImportUrl('');
+      alert('Content imported successfully! Review and edit before publishing.');
+    } catch (err: any) {
+      alert('Error importing content: ' + err.message);
+    } finally {
+      setImporting(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
@@ -189,9 +242,58 @@ export default function NewPost() {
         </div>
 
         <div className="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-            Create New Post
-          </h1>
+          <div className="flex items-center justify-between mb-6">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Create New Post
+            </h1>
+            <button
+              type="button"
+              onClick={() => setShowImportDialog(true)}
+              className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 text-sm"
+            >
+              Import from URL
+            </button>
+          </div>
+
+          {showImportDialog && (
+            <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-3">
+                Import Article from URL
+              </h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                Enter the URL of an article or blog post to import its content automatically.
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  value={importUrl}
+                  onChange={(e) => setImportUrl(e.target.value)}
+                  placeholder="https://example.com/article"
+                  className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+                  disabled={importing}
+                />
+                <button
+                  type="button"
+                  onClick={handleImportFromUrl}
+                  disabled={importing}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {importing ? 'Importing...' : 'Import'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowImportDialog(false);
+                    setImportUrl('');
+                  }}
+                  disabled={importing}
+                  className="px-4 py-2 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
