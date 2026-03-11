@@ -12,6 +12,7 @@ export default function EditPost() {
   const [content, setContent] = useState('');
   const [tags, setTags] = useState('');
   const [published, setPublished] = useState(false);
+  const [publishedDate, setPublishedDate] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -55,6 +56,14 @@ export default function EditPost() {
       setContent(data.content);
       setTags(data.tags.join(', '));
       setPublished(data.published);
+
+      if (data.published_at) {
+        const date = new Date(data.published_at);
+        const localDateTime = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+          .toISOString()
+          .slice(0, 16);
+        setPublishedDate(localDateTime);
+      }
     }
     setLoading(false);
   };
@@ -165,17 +174,23 @@ export default function EditPost() {
     try {
       const tagsArray = tags.split(',').map(tag => tag.trim()).filter(tag => tag);
 
+      const updateData: any = {
+        title,
+        slug,
+        excerpt,
+        content,
+        tags: tagsArray,
+        published,
+        updated_at: new Date().toISOString(),
+      };
+
+      if (publishedDate) {
+        updateData.published_at = new Date(publishedDate).toISOString();
+      }
+
       const { error } = await supabase
         .from('blog_posts')
-        .update({
-          title,
-          slug,
-          excerpt,
-          content,
-          tags: tagsArray,
-          published,
-          updated_at: new Date().toISOString(),
-        })
+        .update(updateData)
         .eq('id', id);
 
       if (error) throw error;
@@ -321,6 +336,22 @@ export default function EditPost() {
                 placeholder="devops, kubernetes, cloud"
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
               />
+            </div>
+
+            <div>
+              <label htmlFor="publishedDate" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Published Date
+              </label>
+              <input
+                type="datetime-local"
+                id="publishedDate"
+                value={publishedDate}
+                onChange={(e) => setPublishedDate(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+              />
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Set the date and time when this post was published
+              </p>
             </div>
 
             <div className="flex items-center">

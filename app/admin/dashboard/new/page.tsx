@@ -11,6 +11,7 @@ export default function NewPost() {
   const [content, setContent] = useState('');
   const [tags, setTags] = useState('');
   const [published, setPublished] = useState(false);
+  const [publishedDate, setPublishedDate] = useState('');
   const [loading, setLoading] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [user, setUser] = useState<any>(null);
@@ -204,19 +205,23 @@ export default function NewPost() {
     try {
       const tagsArray = tags.split(',').map(tag => tag.trim()).filter(tag => tag);
 
+      const postData: any = {
+        title,
+        slug,
+        excerpt,
+        content,
+        tags: tagsArray,
+        published,
+        author_id: user.id,
+      };
+
+      if (publishedDate) {
+        postData.published_at = new Date(publishedDate).toISOString();
+      }
+
       const { data, error } = await supabase
         .from('blog_posts')
-        .insert([
-          {
-            title,
-            slug,
-            excerpt,
-            content,
-            tags: tagsArray,
-            published,
-            author_id: user.id,
-          },
-        ])
+        .insert([postData])
         .select();
 
       if (error) throw error;
@@ -395,6 +400,22 @@ export default function NewPost() {
                 placeholder="devops, kubernetes, cloud"
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
               />
+            </div>
+
+            <div>
+              <label htmlFor="publishedDate" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Published Date (optional)
+              </label>
+              <input
+                type="datetime-local"
+                id="publishedDate"
+                value={publishedDate}
+                onChange={(e) => setPublishedDate(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+              />
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Leave empty to use the current date and time
+              </p>
             </div>
 
             <div className="flex items-center">
