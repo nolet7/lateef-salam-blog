@@ -11,7 +11,7 @@ export async function GET() {
     .from('blog_posts')
     .select('*')
     .eq('published', true)
-    .order('created_at', { ascending: false })
+    .order('published_at', { ascending: false })
 
   if (error) {
     return NextResponse.json({ posts: [], error: error.message }, { status: 500 })
@@ -20,7 +20,7 @@ export async function GET() {
   const posts = (data || []).map(post => ({
     slug: post.slug,
     title: post.title,
-    date: new Date(post.created_at).toLocaleDateString('en-US', {
+    date: new Date(post.published_at || post.created_at).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric'

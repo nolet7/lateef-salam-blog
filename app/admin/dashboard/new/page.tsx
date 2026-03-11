@@ -213,11 +213,8 @@ export default function NewPost() {
         tags: tagsArray,
         published,
         author_id: user.id,
+        published_at: publishedDate ? new Date(publishedDate).toISOString() : new Date().toISOString(),
       };
-
-      if (publishedDate) {
-        postData.published_at = new Date(publishedDate).toISOString();
-      }
 
       const { data, error } = await supabase
         .from('blog_posts')

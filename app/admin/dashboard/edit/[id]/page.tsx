@@ -182,11 +182,8 @@ export default function EditPost() {
         tags: tagsArray,
         published,
         updated_at: new Date().toISOString(),
+        published_at: publishedDate ? new Date(publishedDate).toISOString() : new Date().toISOString(),
       };
-
-      if (publishedDate) {
-        updateData.published_at = new Date(publishedDate).toISOString();
-      }
 
       const { error } = await supabase
         .from('blog_posts')

@@ -31,7 +31,7 @@ async function getPostBySlug(slug: string) {
   return {
     slug: data.slug,
     title: data.title,
-    date: new Date(data.created_at).toLocaleDateString('en-US', {
+    date: new Date(data.published_at || data.created_at).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
