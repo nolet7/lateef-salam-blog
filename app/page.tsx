@@ -1,121 +1,130 @@
+'use client'
+
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase'
 
-async function getSettings() {
-  const supabase = createClient()
-  const { data } = await supabase.from('site_settings').select('*')
-
-  const settings: Record<string, string> = {}
-  data?.forEach((setting) => {
-    settings[setting.key] = setting.value
-  })
-
-  return settings
+type Post = {
+  slug: string
+  title: string
+  published_at: string
+  excerpt: string
+  tags: string[]
+  reading_time: string
 }
 
-async function getRecentPosts() {
-  const supabase = createClient()
-  const { data: posts } = await supabase
-    .from('blog_posts')
-    .select('*')
-    .eq('status', 'published')
-    .order('published_at', { ascending: false })
-    .limit(2)
+export default function Home() {
+  const [posts, setPosts] = useState<Post[]>([])
+  const [selectedTag, setSelectedTag] = useState<string | null>(null)
+  const [allTags, setAllTags] = useState<string[]>([])
 
-  return posts || []
-}
+  useEffect(() => {
+    fetch('/api/posts')
+      .then(res => res.json())
+      .then(data => {
+        setPosts(data.posts)
+        const tags = new Set<string>()
+        data.posts.forEach((post: Post) => {
+          post.tags.forEach((tag: string) => tags.add(tag))
+        })
+        setAllTags(Array.from(tags).sort())
+      })
+  }, [])
 
-export default async function Home() {
-  const settings = await getSettings()
-  const recentPosts = await getRecentPosts()
+  const filteredPosts = selectedTag
+    ? posts.filter(post => post.tags.includes(selectedTag))
+    : posts
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <section className="py-24 md:py-32">
-        <div className="max-w-4xl">
-          <div className="mb-8">
-            <span className="text-sm font-medium text-gray-600">Platform Engineering & SRE</span>
-          </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="mb-12">
+        <h1 className="text-4xl font-bold mb-3 text-black">
+          Platform Engineering & SRE
+        </h1>
+        <p className="text-base text-gray-600 leading-relaxed">
+          Insights on Platform Engineering, SRE, and Cloud Infrastructure
+        </p>
+      </div>
 
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight text-black">
-            {settings.homepage_title || 'Lateef Salam'}
-          </h1>
-
-          <p className="text-base md:text-lg text-gray-600 mb-8 leading-relaxed max-w-2xl">
-            {settings.homepage_bio || 'I design and operate enterprise-grade cloud infrastructure across Azure and Kubernetes. I write about Platform Engineering, SRE, GitOps, observability, and multi-cloud architecture.'}
-          </p>
-
-          <div className="flex flex-wrap gap-4">
-            <Link
-              href="/blog"
-              className="inline-flex items-center px-6 py-3 bg-black hover:bg-gray-800 text-white font-medium transition-colors"
+      <div className="mb-12">
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setSelectedTag(null)}
+            className={`px-4 py-2 text-sm font-medium transition-colors ${
+              selectedTag === null
+                ? 'bg-black text-white'
+                : 'bg-white text-black border border-gray-200 hover:border-black'
+            }`}
+            style={{ borderRadius: '6px' }}
+          >
+            All Posts
+          </button>
+          {allTags.map((tag) => (
+            <button
+              key={tag}
+              onClick={() => setSelectedTag(tag)}
+              className={`px-4 py-2 text-sm font-medium transition-colors ${
+                selectedTag === tag
+                  ? 'bg-black text-white'
+                  : 'bg-white text-black border border-gray-200 hover:border-black'
+              }`}
               style={{ borderRadius: '6px' }}
             >
-              Read the Blog
-              <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-              </svg>
-            </Link>
-            <Link
-              href="/projects"
-              className="inline-flex items-center px-6 py-3 bg-white hover:bg-gray-50 text-black font-medium border border-gray-200 transition-colors"
-              style={{ borderRadius: '6px' }}
-            >
-              View Projects
-              <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
-          </div>
+              {tag}
+            </button>
+          ))}
         </div>
-      </section>
+      </div>
 
-      {recentPosts.length > 0 && (
-        <section className="py-20 border-t border-gray-200">
-          <div className="flex items-center justify-between mb-12">
-            <h2 className="text-3xl font-bold text-black">Recent Posts</h2>
-            <Link href="/blog" className="text-black hover:opacity-70 font-medium transition-opacity flex items-center gap-2 text-sm">
-              View all
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
-          </div>
-          <div className="grid md:grid-cols-2 gap-8">
-            {recentPosts.map((post) => (
-              <Link
-                key={post.slug}
-                href={`/blog/${post.slug}`}
-                className="block group"
-              >
-                <div className="p-6 bg-white border border-gray-200 hover:border-black transition-colors" style={{ borderRadius: '6px' }}>
-                  <h3 className="text-lg font-bold text-black mb-3 leading-tight">
-                    {post.title}
-                  </h3>
-                  <div className="flex flex-wrap gap-2 mb-3">
-                    {post.tags?.map((tag: string) => (
-                      <span
-                        key={tag}
-                        className="text-xs px-2.5 py-1 bg-gray-100 text-gray-700"
-                        style={{ borderRadius: '4px' }}
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <p className="text-sm text-gray-600">
+      <div className="grid gap-6">
+        {filteredPosts.map((post) => (
+          <article
+            key={post.slug}
+            className="group"
+          >
+            <Link href={`/blog/${post.slug}`} className="block">
+              <div className="p-6 md:p-8 bg-white border border-gray-200 hover:border-black transition-colors" style={{ borderRadius: '6px' }}>
+                <h2 className="text-2xl font-bold text-black mb-3 leading-tight">
+                  {post.title}
+                </h2>
+
+                <div className="flex items-center gap-3 text-sm text-gray-600 mb-4">
+                  <time dateTime={post.published_at}>
                     {new Date(post.published_at).toLocaleDateString('en-US', {
                       month: 'long',
                       day: 'numeric',
                       year: 'numeric'
                     })}
-                  </p>
+                  </time>
+                  <span className="w-1 h-1 bg-gray-400 rounded-full"></span>
+                  <span>{post.reading_time}</span>
                 </div>
-              </Link>
-            ))}
+
+                <p className="text-gray-600 mb-4 leading-relaxed">
+                  {post.excerpt}
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  {post.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="text-xs font-medium px-2.5 py-1 bg-gray-100 text-gray-700"
+                      style={{ borderRadius: '4px' }}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </Link>
+          </article>
+        ))}
+
+        {filteredPosts.length === 0 && (
+          <div className="text-center py-20">
+            <p className="text-gray-600 text-base">No posts found with this tag</p>
           </div>
-        </section>
-      )}
+        )}
+      </div>
     </div>
   )
 }
