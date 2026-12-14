@@ -1,6 +1,6 @@
 'use client'
 
-import type { Metadata } from 'next'
+import FeaturedProjects from '@/components/FeaturedProjects'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 
@@ -78,10 +78,13 @@ export default function ProjectsPage() {
             Projects
           </h1>
           <p className="text-base text-gray-600 leading-relaxed max-w-3xl">
-            Enterprise-grade infrastructure projects and platform engineering initiatives
+            Forward deployed engineering, enterprise AI, and the infrastructure that supports them.
           </p>
         </div>
 
+        <FeaturedProjects />
+
+        <h2 className="mb-6 mt-16 text-2xl font-bold text-black">Infrastructure and reliability projects</h2>
         <div className="grid md:grid-cols-2 gap-8">
           {projects.map((project, index) => (
             <div

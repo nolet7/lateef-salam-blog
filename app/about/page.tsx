@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import type { Metadata } from 'next'
+import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 
 const defaultCertifications = [
@@ -93,14 +93,14 @@ export default function AboutPage() {
             Lateef Salam
           </h1>
           <p className="text-lg text-gray-600 leading-relaxed">
-            Senior SRE & Platform Engineer
+            Forward Deployed Engineering · AI Platforms · Site Reliability
           </p>
-          <div className="flex items-center gap-2 mt-6 text-xs text-gray-600">
-            <span className="px-3 py-1.5 bg-gray-100 border border-gray-200" style={{ borderRadius: '4px' }}>AZ-104</span>
-            <span className="px-3 py-1.5 bg-gray-100 border border-gray-200" style={{ borderRadius: '4px' }}>AZ-305</span>
-            <span className="px-3 py-1.5 bg-gray-100 border border-gray-200" style={{ borderRadius: '4px' }}>CKA</span>
-            <span className="px-3 py-1.5 bg-gray-100 border border-gray-200" style={{ borderRadius: '4px' }}>Terraform</span>
-          </div>
+          <p className="mt-5 max-w-2xl leading-relaxed text-gray-600">
+            My background in site reliability and platform engineering informs how I deliver AI
+            workflows. I start with the workflow users need, integrate the systems they already use,
+            then build in authorization, operational visibility, and a clear path to human review.
+          </p>
+          <Link href="/projects" className="mt-5 inline-block font-semibold text-teal-800 underline underline-offset-4">Explore my projects</Link>
         </div>
       </div>
 
@@ -122,20 +122,9 @@ export default function AboutPage() {
               <h2 className="text-2xl font-bold text-black mb-6">Professional Background</h2>
               <div className="prose max-w-none space-y-6">
                 <p className="text-gray-600 leading-relaxed text-base">
-                  Senior Site Reliability Engineer and Platform Engineer with extensive experience
-                  designing and operating enterprise-grade cloud infrastructure at scale across Azure and Kubernetes.
-                  I focus on building resilient, automated, and observable systems that enable development teams to
-                  ship faster and more reliably.
-                </p>
-                <p className="text-gray-600 leading-relaxed text-base">
-                  Over the past several years, I've architected and deployed production Kubernetes clusters
-                  serving millions of users, implemented comprehensive observability stacks, and built
-                  platform engineering solutions that reduce operational toil while improving developer experience.
-                </p>
-                <p className="text-gray-600 leading-relaxed text-base">
-                  I'm passionate about infrastructure automation, chaos engineering, and sharing knowledge
-                  through technical writing and open-source contributions. My approach combines deep technical
-                  expertise with a pragmatic focus on business outcomes and team enablement.
+                  I’ve worked across systems engineering, cloud infrastructure, and site reliability.
+                  My recent projects apply that experience to enterprise AI integrations,
+                  repeatable Kubernetes deployments, and incident investigation workflows.
                 </p>
               </div>
             </div>

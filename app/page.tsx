@@ -1,130 +1,37 @@
-'use client'
-
-import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import FeaturedProjects from '@/components/FeaturedProjects'
+import { githubProfile } from '@/lib/portfolio'
 
-type Post = {
-  slug: string
-  title: string
-  published_at: string
-  excerpt: string
-  tags: string[]
-  reading_time: string
-}
-
-export default function Home() {
-  const [posts, setPosts] = useState<Post[]>([])
-  const [selectedTag, setSelectedTag] = useState<string | null>(null)
-  const [allTags, setAllTags] = useState<string[]>([])
-
-  useEffect(() => {
-    fetch('/api/posts')
-      .then(res => res.json())
-      .then(data => {
-        setPosts(data.posts)
-        const tags = new Set<string>()
-        data.posts.forEach((post: Post) => {
-          post.tags.forEach((tag: string) => tags.add(tag))
-        })
-        setAllTags(Array.from(tags).sort())
-      })
-  }, [])
-
-  const filteredPosts = selectedTag
-    ? posts.filter(post => post.tags.includes(selectedTag))
-    : posts
-
+export default function HomePage() {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      <div className="mb-12">
-        <h1 className="text-4xl font-bold mb-3 text-black">
-          Platform Engineering & SRE
-        </h1>
-        <p className="text-base text-gray-600 leading-relaxed">
-          Insights on Platform Engineering, SRE, and Cloud Infrastructure
-        </p>
-      </div>
-
-      <div className="mb-12">
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => setSelectedTag(null)}
-            className={`px-4 py-2 text-sm font-medium transition-colors ${
-              selectedTag === null
-                ? 'bg-black text-white'
-                : 'bg-white text-black border border-gray-200 hover:border-black'
-            }`}
-            style={{ borderRadius: '6px' }}
-          >
-            All Posts
-          </button>
-          {allTags.map((tag) => (
-            <button
-              key={tag}
-              onClick={() => setSelectedTag(tag)}
-              className={`px-4 py-2 text-sm font-medium transition-colors ${
-                selectedTag === tag
-                  ? 'bg-black text-white'
-                  : 'bg-white text-black border border-gray-200 hover:border-black'
-              }`}
-              style={{ borderRadius: '6px' }}
-            >
-              {tag}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid gap-6">
-        {filteredPosts.map((post) => (
-          <article
-            key={post.slug}
-            className="group"
-          >
-            <Link href={`/blog/${post.slug}`} className="block">
-              <div className="p-6 md:p-8 bg-white border border-gray-200 hover:border-black transition-colors" style={{ borderRadius: '6px' }}>
-                <h2 className="text-2xl font-bold text-black mb-3 leading-tight">
-                  {post.title}
-                </h2>
-
-                <div className="flex items-center gap-3 text-sm text-gray-600 mb-4">
-                  <time dateTime={post.published_at}>
-                    {new Date(post.published_at).toLocaleDateString('en-US', {
-                      month: 'long',
-                      day: 'numeric',
-                      year: 'numeric'
-                    })}
-                  </time>
-                  <span className="w-1 h-1 bg-gray-400 rounded-full"></span>
-                  <span>{post.reading_time}</span>
-                </div>
-
-                <p className="text-gray-600 mb-4 leading-relaxed">
-                  {post.excerpt}
-                </p>
-
-                <div className="flex flex-wrap gap-2">
-                  {post.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-xs font-medium px-2.5 py-1 bg-gray-100 text-gray-700"
-                      style={{ borderRadius: '4px' }}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </Link>
-          </article>
-        ))}
-
-        {filteredPosts.length === 0 && (
-          <div className="text-center py-20">
-            <p className="text-gray-600 text-base">No posts found with this tag</p>
+    <>
+      <section className="bg-slate-950 text-white">
+        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[3fr_2fr] lg:items-end">
+          <div>
+            <p className="mb-4 font-semibold text-teal-300">Lateef Salam</p>
+            <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-6xl">Forward Deployed Engineer</h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+              I build and deploy AI workflows that connect to enterprise systems, from shipment exceptions
+              and order-to-cash to customer support. My SRE background helps me design for approvals,
+              observability, and reliable operations from the start.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/projects" className="rounded-lg bg-teal-300 px-5 py-3 font-semibold text-slate-950 hover:bg-teal-200">View projects</Link>
+              <a href={githubProfile} className="rounded-lg border border-slate-500 px-5 py-3 font-semibold hover:bg-slate-800">GitHub</a>
+            </div>
           </div>
-        )}
-      </div>
-    </div>
+          <aside className="rounded-2xl border border-slate-700 bg-slate-900 p-6 sm:p-8">
+            <p className="font-semibold text-teal-300">Shipment Exception Desk</p>
+            <p className="mt-4 text-2xl font-semibold">From a shipment discrepancy to an approval decision</p>
+            <p className="mt-3 text-slate-300">Google Cloud demo with 30 synthetic shipments and 200 verified revisions.</p>
+            <Link href="/projects/shipment-exception-desk" className="mt-5 inline-block font-semibold underline underline-offset-4">Read the case study</Link>
+          </aside>
+        </div>
+      </section>
+      <section aria-labelledby="selected-work" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
+        <h2 id="selected-work" className="mb-6 text-3xl font-bold tracking-tight">Selected projects</h2>
+        <FeaturedProjects />
+      </section>
+    </>
   )
 }
