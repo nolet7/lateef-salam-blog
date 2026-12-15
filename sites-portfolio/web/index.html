@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Lateef Salam’s engineering portfolio, featuring enterprise AI deployments, Kubernetes platforms, and site reliability projects.">
+<title>Lateef Salam | Forward Deployed Engineering</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap nav"><a class="brand" href="#main"><span aria-hidden="true">LS</span> Lateef Salam</a><nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="#about">About</a><a href="#recruiters">Recruiters</a><a href="https://github.com/nolet7">GitHub</a></nav></header>
+<main id="main">
+<section class="hero wrap" aria-labelledby="hero-title">
+<div class="hero-copy"><p class="label">FORWARD DEPLOYED ENGINEERING</p><h1 id="hero-title">Enterprise AI,<br><em>built to run.</em></h1><p class="intro">I build AI applications that work with existing enterprise systems, drawing on more than a decade in reliability, infrastructure, and automation.</p><a class="button" href="#projects">Explore projects</a></div>
+<div class="chat" id="recruiters">
+<h3>Ask Lateef’s AI assistant</h3>
+<p class="chat-note">Ask about projects, technical experience, or hiring fit. Chat messages are processed by OpenRouter. If you share a hiring opportunity, the site may email that message to Lateef.</p>
+<noscript><p>Enable JavaScript to use the recruiting assistant.</p></noscript>
+<div class="chat-log" id="chat-log" role="log" aria-label="Recruiter conversation" tabindex="0">
+<p class="chat-message">Hi, I’m Lateef’s AI assistant. Ask about his engineering work or tell me about a role you’re hiring for.</p>
+</div>
+<form id="recruiter-form">
+<label for="recruiter-message">Your message</label>
+<div class="chat-controls"><input id="recruiter-message" name="message" maxlength="1200" placeholder="Ask a question or describe the role" required disabled><button class="button" disabled>Send</button></div>
+<p id="chat-status" role="status"></p>
+</form></div>
+</section>
+<section class="projects" id="projects"><div class="wrap">
+<p class="label">PORTFOLIO</p><h2>Selected projects</h2>
+<p class="section-intro">Reference implementations and demos for enterprise AI, customer workflows, and platform operations.</p>
+<div class="grid">
+<article><p class="label">Enterprise workflows</p><h3>Order-to-Cash Agent</h3><p>Connects customer service to pricing, inventory, orders, invoices, and tickets. Tenant-scoped tools read system records, and changes require approval with an audit trail.</p><p class="stack">LangGraph · FastAPI · GKE · Temporal</p><a class="project-source" href="https://github.com/nolet7/lsk-enterprise-agentic-order-to-cash-fde">View project source</a></article>
+<article><p class="label">Logistics</p><h3>Shipment Exception Desk</h3><p>Brings freight disputes, weight corrections, and missing tickets into one review workflow. The SHIFT01 synthetic test verified 200 revisions across 30 shipments and exercised exception review and approvals.</p><p class="stack">Python · Kubernetes · Google Cloud</p><a class="project-source" href="https://github.com/nolet7/lsk-shippment-exception-desk">View project source</a></article>
+<article><p class="label">Customer experience</p><h3>Voice AI Contact Center</h3><p>Uses customer and order tools to answer service questions in a simulated contact center. Unresolved calls can transfer to a human agent with context.</p><p class="stack">LiveKit Agents · STT · LLM · TTS</p><a class="project-source" href="https://github.com/nolet7/lsk-enterprise-voice-ai-fde">View project source</a></article>
+<article><p class="label">Platform engineering</p><h3>Enterprise AI Platform</h3><p>Packages a support RAG agent and procurement assistant for repeatable deployment on customer-managed Kubernetes. Includes identity, connector permissions, and release controls.</p><p class="stack">Kubernetes · Terraform · Helm · Argo CD</p><a class="project-source" href="https://github.com/nolet7/lsk-enterprise-ai-platform-fde">View project source</a></article>
+<article><p class="label">Enterprise AI integration</p><h3>Commercial AI Gateway</h3><p>Unifies synthetic sales, marketing, and finance evidence behind one gateway. Access checks run before retrieval, Bedrock can ground responses, and idempotent proposals stay pending in the demo.</p><p class="stack">LangGraph · Bedrock Converse · API contracts</p><div class="project-links"><a class="project-source" href="https://github.com/nolet7/lsk-ai-poc">View project source</a><a class="project-source" href="https://github.com/nolet7/lsk-ai-poc/blob/main/docs/COMMERCIAL_AI_WALKTHROUGH.md">Operator walkthrough</a></div></article>
+<article><p class="label">Forward deployed engineering</p><h3>Customer Integration and Rollout</h3><p>Follows a fictional customer from discovery through a CRM and support integration pilot. Branches show tenant enforcement, adoption telemetry, evaluation, and a handover checklist.</p><p class="stack">Python · SQL · REST APIs · Pilot runbooks</p><div class="project-links"><a class="project-source" href="https://github.com/nolet7/lsk-cusmerfacing-fde">View project source</a><a class="project-source" href="https://github.com/nolet7/lsk-cusmerfacing-fde/tree/pilot">Pilot branch</a></div></article>
+<article><p class="label">AI platform engineering</p><h3>Internal Developer Platform</h3><p>Lets teams request Cloud Run, PostgreSQL, and private connectivity from a versioned catalog. OIDC scopes, independent approval, and audit events control what gets exported as a GitOps plan.</p><p class="stack">OIDC · PostgreSQL · Terraform · GitOps</p><div class="project-links"><a class="project-source" href="https://github.com/nolet7/lsk-internal-developer-platform">View project source</a><a class="project-source" href="https://github.com/nolet7/lsk-internal-developer-platform/tree/main/tests">API and policy tests</a></div></article>
+<article><p class="label">Site reliability engineering</p><h3>Canary Release and Rollback</h3><p>Demonstrates weighted routing in a local Kubernetes lab. Prometheus release signals inform a rollback that drops canary traffic to zero and scales down the canary.</p><p class="stack">Kubernetes · NGINX · Prometheus · Kayenta</p><div class="project-links"><a class="project-source" href="https://github.com/nolet7/ai-canary-deployment">View project source</a><a class="project-source" href="https://github.com/nolet7/ai-canary-deployment/blob/main/scripts/rollback.ps1">Rollback implementation</a></div></article>
+<article><p class="label">Procurement automation</p><h3>Purchase Order Exception Review</h3><p>Extracts purchase order details, checks them against contract pricing, and flags discrepancies for human approval before an ERP write.</p><p class="stack">Document extraction · Contract validation · Human review</p></article>
+<article><p class="label">Evidence-grounded retrieval</p><h3>Supplier Contract and Compliance Retrieval</h3><p>Searches contracts, sourcing records, and compliance certificates. Answers cite their sources and flag missing evidence for review.</p><p class="stack">RAG · Source citations · Evidence checks</p></article>
+<article><p class="label">Incident response</p><h3>SRE Copilot</h3><p>Retrieves runbooks and incident history within the responder’s permissions. Connects Slack and Jira through MCP and includes evaluation and inference budget controls.</p><p class="stack">MCP · RAG · OpenTelemetry</p></article>
+<article><p class="label">ML infrastructure</p><h3>Distributed ML Platform</h3><p>Simulates aerospace inspection triage with synthetic data and a runnable local ML workflow. The pilot adds registry and approval controls, and the AWS/EKS production branch documents the target architecture.</p><p class="stack">Ray · MLflow · EKS · GitHub Actions</p><a class="project-source" href="https://github.com/nolet7/lsk-platform-ml">View project source</a></article>
+</div></div></section>
+<div class="wrap deployment-flow"><figure class="architecture" aria-label="Reference flow for an enterprise AI application">
+<figcaption class="label">Enterprise AI deployment</figcaption>
+<div class="node"><span class="symbol" aria-hidden="true">◎</span><strong>Business workflow</strong><span>Orders · Shipments · Support</span></div>
+<div class="node accent"><span class="symbol" aria-hidden="true">✦</span><strong>AI application</strong><span>Retrieval · Scoped tools · Human approval</span></div>
+<div class="node"><span class="symbol" aria-hidden="true">▤</span><strong>Enterprise systems</strong><span>ERP · Inventory · Identity</span></div>
+<div class="foundation">Kubernetes <span>·</span> GitOps <span>·</span> Observability</div>
+</figure></div>
+<section class="wrap about" id="about"><div><p class="label">ABOUT</p><h2>Lateef Salam</h2></div><div><p>I’m a site reliability and platform engineer focused on forward deployed AI. My work spans integrating business systems, turning prototypes into repeatable deployments, and giving operations teams the telemetry and recovery procedures they need to support them.</p><a class="button" href="https://github.com/nolet7">View GitHub profile</a></div></section>
+
+</main>
+<script src="/chat.js" defer></script>
+<footer class="wrap footer"><span>Lateef Salam</span><a href="/privacy">Privacy Policy</a><a href="/sms-terms">SMS Terms</a><a href="#main">Back to top</a></footer>
+</body></html>
