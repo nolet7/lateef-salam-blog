@@ -24,7 +24,19 @@
 <label for="recruiter-message">Your message</label>
 <div class="chat-controls"><input id="recruiter-message" name="message" maxlength="1200" placeholder="Ask a question or describe the role" required disabled><button class="button" disabled>Send</button></div>
 <p id="chat-status" role="status"></p>
-</form></div>
+</form>
+<details class="job-description">
+<summary>Send a job description</summary>
+<form id="job-description-form">
+<p>Share the full description or posting link. Include the company, role, location, employment type, travel, and compensation if available. The submission goes to Lateef by email so he can respond promptly.</p>
+<label for="recruiter-email">Your reply email</label>
+<input id="recruiter-email" name="email" type="email" maxlength="254" required>
+<label for="job-description">Job description or posting link</label>
+<textarea id="job-description" name="description" maxlength="12000" rows="7" required></textarea>
+<button type="submit" class="button" disabled>Email job description to Lateef</button>
+<p role="status"></p>
+</form>
+</details></div>
 </section>
 <section class="projects" id="projects"><div class="wrap">
 <p class="label">PORTFOLIO</p><h2>Selected projects</h2>

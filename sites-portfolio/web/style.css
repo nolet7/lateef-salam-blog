@@ -87,3 +87,8 @@ article:first-child .stack { border-color: #55766a; }
 .policy { max-width: 45rem; padding-block: 3rem; }
 .policy input[type="tel"] { font: inherit; padding: .65rem; max-width: 100%; }
 .policy a { text-decoration: underline; }
+.job-description { margin-top: 1rem; }
+.job-description summary { cursor: pointer; font-weight: 600; }
+.job-description form { display: grid; gap: .55rem; margin-top: .8rem; }
+.job-description input, .job-description textarea { width: 100%; padding: .65rem; font: inherit; }
+.job-description textarea { resize: vertical; }
